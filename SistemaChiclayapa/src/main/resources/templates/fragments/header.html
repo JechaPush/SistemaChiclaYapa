@@ -1,0 +1,44 @@
+<!-- Fragment: header.html -->
+<header th:fragment="header">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/" th:href="@{/}">ChiclaYapa</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/" th:href="@{/}">Inicio</a></li>
+                    <li class="nav-item" th:if="${currentUser == null}">
+                        <a class="nav-link" href="/tutorial" th:href="@{/tutorial}">Tutorial</a>
+                    </li>
+                    <li class="nav-item" th:if="${currentUser == null}">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#uneteModal">Únete a Nosotros</a>
+                    </li>
+                    <li class="nav-item" th:if="${currentUser == null}">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" id="loginBtn">Iniciar Sesión</a>
+                    </li>
+                    <li class="nav-item" th:if="${currentUser == null}">
+                        <a class="nav-link" href="/contacto" th:href="@{/contacto}">Contacto</a>
+                    </li>
+                    <li class="nav-item" th:if="${currentUser != null}">
+                        <div class="dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> <span th:text="${currentUser.name}">Usuario</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="/menu" th:href="@{/menu}"><i class="fas fa-utensils"></i> Mi Menú</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#perfilModal"><i class="fas fa-user-cog"></i> Configurar Perfil</a></li>
+                                <li><a class="dropdown-item" href="/auth/logout" th:href="@{/auth/logout}"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
+                            </ul>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Incluye el modal de login centralizado -->
+    <div th:replace="fragments/login-modal :: loginModal"></div>
+</header>
