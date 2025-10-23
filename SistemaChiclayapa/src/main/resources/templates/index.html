@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ChiclaYapa - Sistema de venta de comida por delivery</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Barra de Navegación -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/" th:href="@{/}">ChiclaYapa</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/" th:href="@{/}">Inicio</a></li>
+                
+                <!-- Opciones solo para usuarios NO autenticados -->
+                <li class="nav-item" th:if="${currentUser == null}">
+                    <a class="nav-link" href="/tutorial" th:href="@{/tutorial}">Tutorial</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser == null}">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#uneteModal">Únete a Nosotros</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser == null}">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" id="loginBtn">Iniciar Sesión</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser == null}">
+                    <a class="nav-link" href="/contacto" th:href="@{/contacto}">Contacto</a>
+                </li>
+                
+                <!-- Opciones para usuarios autenticados -->
+                <li class="nav-item" th:if="${currentUser != null}">
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span th:text="${currentUser.name}">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/menu" th:href="@{/menu}">
+                                <i class="fas fa-utensils"></i> Mi Menú
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#perfilModal">
+                                <i class="fas fa-user-cog"></i> Configurar Perfil
+                            </a></li>
+                            <li><a class="dropdown-item" href="/auth/logout" th:href="@{/auth/logout}">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a></li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+ 
+<!-- Contenido Principal -->
+<main id="mainContent">
+    <!-- Mensajes de notificación -->
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert" style="margin-top: 70px; margin-bottom: 0;">
+        <span th:text="${message}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert" style="margin-top: 70px; margin-bottom: 0;">
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Sección de Inicio -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-left">
+                <img src="/img/Celular.png" alt="App en celular" class="floating-phone">
+            </div>
+            <div class="hero-right">
+                <h1>ChiclaYapa</h1>
+                <img src="/img/logo.png" alt="logo" class="hero-logo">
+                <p>Es como un Ciber de comida, solo que no haces cola y es más rápido</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de como funcionamos -->
+    <section class="proceso">
+        <div class="grid">
+            <h2>Como hacemos esto posible</h2>
+            <div class="proceso">
+                <h3>1. Localizar</h3>
+                <p>Localizamos restaurantes en puntos claves para ofrecerte descuentos impresionantes</p>
+            </div>
+            <div class="proceso">
+                <h3>2. Escoges</h3>
+                <p>Como buen peruano tener harto filo no es problema, así que tenemos variedad de locales para ti</p>
+            </div>
+            <div class="proceso">
+                <h3>3. Compra</h3>
+                <p>Elige el producto que tú desees y cómpralo a través de nuestro sitio web</p>
+            </div>
+            <div class="proceso">
+                <h3>4. Recoge</h3>
+                <p>Recoge tu pedido en el rango establecido y disfruta!. Apúrate y no seas tan piña...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Testimonios -->
+    <section class="testimonios">
+        <h2>Testimonios de nuestros usuarios</h2>
+        <div class="grid">
+            <div class="card">
+                <img src="/img/testimonio1.jpg" alt="testimonio1">
+                <h3>Diana Díaz Herrera</h3>
+                <p>Ahorro S/150 al mes en comida</p>
+            </div>
+            <div class="card">
+                <img src="/img/testimonio2.jpg" alt="testimonio2">
+                <h3>Jesús Chanamé Cobeñas</h3>
+                <p>Conoció 10 locales nuevos gracias a la app</p>
+            </div>
+            <div class="card">
+                <img src="/img/testimonio3.jpg" alt="testimonio3">
+                <h3>Paty Fernández Flores</h3>
+                <p>Rescató más de 10 platos</p>
+            </div>
+            <div class="card">
+                <img src="/img/testimonio4.jpg" alt="testimonio4">
+                <h3>José Mendoza Suárez</h3>
+                <p>Salvó la fiesta, pero nadie lo salvó de la policía. Las risas no faltaron</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Comunidad -->
+    <section class="Comunidad">
+        <h1>Nuestra Comunidad "ChiclaYapa Lovers"</h1>
+        <p>Nuestra comunidad reúne a todos los que disfrutan la buena comida, las ofertas irresistibles y el orgullo de apoyar a Chiclayo.
+            Aquí compartimos experiencias reales, fotos de nuestras mejores compras y celebramos juntos cada plato rescatado.
+            Con el hashtag #ChiclaYapa, transformamos cada yapa en un momento para ahorrar, disfrutar y cuidar el planeta.
+        </p>
+    </section>
+
+    <!-- Sección de Retos y Logros -->
+    <section class="Retos">
+        <div class="container">
+            <h2>Nuestros Retos y Logros</h2>
+            <p>Ayúdanos a seguir estos logros.</p>
+            <div class="logros-grid">
+                <div class="logro">
+                    <div class="icono">🏅</div>
+                    <h3>Lograr menos desperdicio cada mes</h3>
+                    <p>Súmate al reto mensual y ayuda a reducir la comida que se desperdicia.</p>
+                </div>
+                <div class="logro">
+                    <div class="icono">💸</div>
+                    <h3>Billeteras más gorditas</h3>
+                    <p>Ahorra todos los meses aprovechando promos y yapas sorpresa.</p>
+                </div>
+                <div class="logro">
+                    <div class="icono">🌱</div>
+                    <h3>Contribuir con el cuidado del medio ambiente</h3>
+                    <p>Cada comida rescatada ayuda a reducir el CO₂ y a cuidar el planeta.</p>
+                    </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Modal de Login -->
+<div class="modal fade" id="loginModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Iniciar Sesión</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/auth/login" th:action="@{/auth/login}" method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Registro -->
+<div class="modal fade" id="uneteModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Únete a Nosotros</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" id="registroTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="usuario-tab" data-bs-toggle="tab" data-bs-target="#usuario" type="button" role="tab">
+                            <i class="fas fa-user"></i> Soy Cliente
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="empresa-tab" data-bs-toggle="tab" data-bs-target="#empresa" type="button" role="tab">
+                            <i class="fas fa-store"></i> Soy Restaurante
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="delivery-tab" data-bs-toggle="tab" data-bs-target="#delivery" type="button" role="tab">
+                            <i class="fas fa-motorcycle"></i> Soy Delivery
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab content -->
+                <div class="tab-content mt-3" id="registroTabContent">
+                    <!-- Registro de Usuario -->
+                    <div class="tab-pane fade show active" id="usuario" role="tabpanel">
+                        <form action="/auth/register" th:action="@{/auth/register}" method="post">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="regName" class="form-label">Nombre *</label>
+                                    <input type="text" class="form-control" id="regName" name="name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="regLastName" class="form-label">Apellido *</label>
+                                    <input type="text" class="form-control" id="regLastName" name="lastName" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="regEmail" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="regEmail" name="email" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="regPassword" class="form-label">Contraseña *</label>
+                                    <input type="password" class="form-control" id="regPassword" name="password" required minlength="6">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="regPhone" class="form-label">Teléfono</label>
+                                    <input type="tel" class="form-control" id="regPhone" name="phone" placeholder="Ej: +51 987654321">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="regGender" class="form-label">Género</label>
+                                    <select class="form-select" id="regGender" name="gender">
+                                        <option value="">Seleccionar</option>
+                                        <option value="masculino">Masculino</option>
+                                        <option value="femenino">Femenino</option>
+                                        <option value="otro">Otro</option>
+                                        <option value="prefiero_no_decir">Prefiero no decir</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="regBirthdate" class="form-label">Fecha de Nacimiento</label>
+                                    <input type="date" class="form-control" id="regBirthdate" name="birthdate">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="regAvatar" class="form-label">Avatar</label>
+                                    <input type="text" class="form-control" id="regAvatar" name="avatar" placeholder="URL de imagen o nombre">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regAddress" class="form-label">Dirección</label>
+                                <textarea class="form-control" id="regAddress" name="address" rows="2" placeholder="Ej: Av. Balta 123, Chiclayo"></textarea>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="termsUser" required>
+                                <label class="form-check-label" for="termsUser">
+                                    Acepto los <a href="#" class="text-decoration-none">Términos y Condiciones</a> y la <a href="#" class="text-decoration-none">Política de Privacidad</a>
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-user-plus"></i> Registrarme como Cliente
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Registro de Empresa/Restaurante -->
+                    <div class="tab-pane fade" id="empresa" role="tabpanel">
+                        <form action="/auth/register/restaurant" th:action="@{/auth/register/restaurant}" method="post">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> Tu cuenta será revisada antes de la activación
+                            </div>
+                            
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-store"></i> Información del Negocio</h6>
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label for="businessName" class="form-label">Nombre del Negocio *</label>
+                                    <input type="text" class="form-control" id="businessName" name="businessName" required placeholder="Ej: Pollería El Dorado">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="ruc" class="form-label">RUC *</label>
+                                    <input type="text" class="form-control" id="ruc" name="ruc" required pattern="[0-9]{11}" placeholder="20123456789">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessEmail" class="form-label">Email del Negocio *</label>
+                                    <input type="email" class="form-control" id="businessEmail" name="email" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessPassword" class="form-label">Contraseña *</label>
+                                    <input type="password" class="form-control" id="businessPassword" name="password" required minlength="6">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessPhone" class="form-label">Teléfono del Negocio *</label>
+                                    <input type="tel" class="form-control" id="businessPhone" name="phone" required placeholder="+51 074123456">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessCategory" class="form-label">Categoría *</label>
+                                    <select class="form-select" id="businessCategory" name="category" required>
+                                        <option value="">Seleccionar categoría</option>
+                                        <option value="polleria">Pollería</option>
+                                        <option value="cevicheria">Cevichería</option>
+                                        <option value="criolla">Comida Criolla</option>
+                                        <option value="china">Chifa</option>
+                                        <option value="postres">Postres</option>
+                                        <option value="bebidas">Bebidas</option>
+                                        <option value="panaderia">Panadería</option>
+                                        <option value="pizzeria">Pizzería</option>
+                                        <option value="fast_food">Comida Rápida</option>
+                                        <option value="vegetariana">Comida Vegetariana</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="businessAddress" class="form-label">Dirección del Negocio *</label>
+                                <textarea class="form-control" id="businessAddress" name="address" rows="2" required placeholder="Ej: Av. José Balta 456, Chiclayo"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessHours" class="form-label">Horarios de Atención</label>
+                                    <input type="text" class="form-control" id="businessHours" name="businessHours" placeholder="Ej: Lun-Dom: 8:00 AM - 10:00 PM">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="businessDescription" class="form-label">Descripción</label>
+                                    <textarea class="form-control" id="businessDescription" name="description" rows="2" placeholder="Breve descripción de tu negocio"></textarea>
+                                </div>
+                            </div>
+
+                            <h6 class="fw-bold text-secondary mb-3 mt-4"><i class="fas fa-user-tie"></i> Información del Propietario</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="ownerName" class="form-label">Nombre del Propietario *</label>
+                                    <input type="text" class="form-control" id="ownerName" name="ownerName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="ownerLastName" class="form-label">Apellido del Propietario *</label>
+                                    <input type="text" class="form-control" id="ownerLastName" name="ownerLastName" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="termsRestaurant" required>
+                                <label class="form-check-label" for="termsRestaurant">
+                                    Acepto los <a href="#" class="text-decoration-none">Términos y Condiciones para Restaurantes</a> y confirmo que la información proporcionada es veraz
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-store"></i> Registrar mi Restaurante
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Registro de Delivery -->
+                    <div class="tab-pane fade" id="delivery" role="tabpanel">
+                        <form action="/auth/register/delivery" th:action="@{/auth/register/delivery}" method="post">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> Tu solicitud será revisada antes de la aprobación
+                            </div>
+                            
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-user"></i> Información Personal</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="deliveryFirstName" class="form-label">Nombre *</label>
+                                    <input type="text" class="form-control" id="deliveryFirstName" name="firstName" required placeholder="Tu nombre">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="deliveryLastName" class="form-label">Apellido *</label>
+                                    <input type="text" class="form-control" id="deliveryLastName" name="lastName" required placeholder="Tu apellido">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="deliveryEmail" class="form-label">Correo Electrónico *</label>
+                                    <input type="email" class="form-control" id="deliveryEmail" name="email" required placeholder="tu@email.com">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="deliveryPhone" class="form-label">Teléfono *</label>
+                                    <input type="tel" class="form-control" id="deliveryPhone" name="phone" required placeholder="999 999 999">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="deliveryAddress" class="form-label">Dirección *</label>
+                                <input type="text" class="form-control" id="deliveryAddress" name="address" required placeholder="Dirección completa">
+                            </div>
+                            
+                            <h6 class="fw-bold text-primary mb-3 mt-4"><i class="fas fa-id-card"></i> Documentación</h6>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="documentType" class="form-label">Tipo de Documento *</label>
+                                    <select class="form-select" id="documentType" name="documentType" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="DNI">DNI</option>
+                                        <option value="CE">Carné de Extranjería</option>
+                                        <option value="PASSPORT">Pasaporte</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8 mb-3">
+                                    <label for="documentNumber" class="form-label">Número de Documento *</label>
+                                    <input type="text" class="form-control" id="documentNumber" name="documentNumber" required placeholder="Número de documento">
+                                </div>
+                            </div>
+
+                            <h6 class="fw-bold text-primary mb-3 mt-4"><i class="fas fa-motorcycle"></i> Información de Vehículo</h6>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="vehicleType" class="form-label">Tipo de Vehículo *</label>
+                                    <select class="form-select" id="vehicleType" name="vehicleType" required>
+                                        <option value="">Seleccionar...</option>
+                                        <option value="MOTO">Motocicleta</option>
+                                        <option value="BICYCLE">Bicicleta</option>
+                                        <option value="CAR">Auto</option>
+                                        <option value="SCOOTER">Scooter</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="vehiclePlate" class="form-label">Placa del Vehículo</label>
+                                    <input type="text" class="form-control" id="vehiclePlate" name="vehiclePlate" placeholder="ABC-123 (opcional para bicicleta)">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="licenseNumber" class="form-label">Número de Licencia</label>
+                                <input type="text" class="form-control" id="licenseNumber" name="licenseNumber" placeholder="Número de licencia (si aplica)">
+                                <div class="form-text">Requerida para motocicleta y auto</div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="deliveryPassword" class="form-label">Contraseña *</label>
+                                    <input type="password" class="form-control" id="deliveryPassword" name="password" required placeholder="Contraseña segura">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="deliveryConfirmPassword" class="form-label">Confirmar Contraseña *</label>
+                                    <input type="password" class="form-control" id="deliveryConfirmPassword" name="confirmPassword" required placeholder="Repetir contraseña">
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="deliveryTerms" name="terms" required>
+                                <label class="form-check-label" for="deliveryTerms">
+                                    Acepto los <a href="#" class="text-decoration-none">Términos y Condiciones para Delivery</a> y confirmo que la información proporcionada es veraz
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-motorcycle"></i> Registrarme como Delivery
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Perfil -->
+<div class="modal fade" id="perfilModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-cog"></i> Configurar Perfil
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" th:if="${currentUser != null}">
+                <form action="/auth/update-profile" th:action="@{/auth/update-profile}" method="post">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Actualiza tu información personal
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="profileName" class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" id="profileName" name="name" 
+                                   th:value="${currentUser?.name}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profileLastName" class="form-label">Apellido *</label>
+                            <input type="text" class="form-control" id="profileLastName" name="lastName" 
+                                   th:value="${currentUser?.lastName}" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="profileEmail" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="profileEmail" name="email" 
+                                   th:value="${currentUser?.email}" required readonly>
+                            <div class="form-text">El email no se puede cambiar</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profilePhone" class="form-label">Teléfono</label>
+                            <input type="tel" class="form-control" id="profilePhone" name="phone" 
+                                   th:value="${currentUser?.phone}" placeholder="Ej: +51 987654321">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="profileGender" class="form-label">Género</label>
+                            <select class="form-select" id="profileGender" name="gender">
+                                <option value="">Seleccionar</option>
+                                <option value="masculino" th:selected="${currentUser?.gender == 'masculino'}">Masculino</option>
+                                <option value="femenino" th:selected="${currentUser?.gender == 'femenino'}">Femenino</option>
+                                <option value="otro" th:selected="${currentUser?.gender == 'otro'}">Otro</option>
+                                <option value="prefiero_no_decir" th:selected="${currentUser?.gender == 'prefiero_no_decir'}">Prefiero no decir</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profileBirthdate" class="form-label">Fecha de Nacimiento</label>
+                            <input type="date" class="form-control" id="profileBirthdate" name="birthdate" 
+                                   th:value="${currentUser?.birthdate}">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="profileAvatar" class="form-label">Avatar</label>
+                            <input type="text" class="form-control" id="profileAvatar" name="avatar" 
+                                   th:value="${currentUser?.avatar}" placeholder="URL de imagen o nombre">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profileNewPassword" class="form-label">Nueva Contraseña</label>
+                            <input type="password" class="form-control" id="profileNewPassword" name="newPassword" 
+                                   placeholder="Dejar vacío para no cambiar" minlength="6">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="profileAddress" class="form-label">Dirección</label>
+                        <textarea class="form-control" id="profileAddress" name="address" rows="2" 
+                                  th:text="${currentUser?.address}" placeholder="Ej: Av. Balta 123, Chiclayo"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save"></i> Guardar Cambios
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

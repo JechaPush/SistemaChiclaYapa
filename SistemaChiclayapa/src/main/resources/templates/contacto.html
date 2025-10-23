@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contacto - ChiclaYapa</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Barra de Navegación -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/" th:href="@{/}">ChiclaYapa</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/" th:href="@{/}">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tutorial" th:href="@{/tutorial}">Tutorial</a></li>
+                <li class="nav-item" th:if="${currentUser == null}">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Iniciar Sesión</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser != null}">
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span th:text="${currentUser.name}">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/menu" th:href="@{/menu}">Mi Menú</a></li>
+                            <li><a class="dropdown-item" href="/auth/logout" th:href="@{/auth/logout}">Cerrar Sesión</a></li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item"><a class="nav-link active" href="/contacto" th:href="@{/contacto}">Contacto</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Contenido Principal -->
+<main style="padding-top: 90px;">
+    <section class="Contacto py-5">
+        <div class="container-fluid px-3 px-md-4">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10 col-xl-8">
+                    <h2 class="mb-4 text-center">¡Conecta con Nosotros!</h2>
+                    <p class="contact-subtitle text-center mb-5">
+                        Estamos aquí para ayudarte y responder todas tus dudas
+                    </p>
+                    <div class="table-responsive">
+                        <table class="table table-striped text-center align-middle contact-table">
+                            <thead class="table-dark">
+                            <tr>
+                                <th scope="col" class="py-3">Medio</th>
+                                <th scope="col" class="py-3">Detalle</th>
+                                <th scope="col" class="py-3 d-none d-md-table-cell">Horario</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td class="py-3">
+                                    <i class="fas fa-phone-alt me-2 d-none d-sm-inline"></i>
+                                    <span class="fw-semibold">Teléfono</span>
+                                </td>
+                                <td class="py-3">
+                                    <a href="tel:+51999888777" class="text-decoration-none">+51 999 888 777</a>
+                                </td>
+                                <td class="py-3 d-none d-md-table-cell">
+                                    <span class="d-block">Lunes a Domingo</span>
+                                    <small class="text-muted">8:00 AM - 10:00 PM</small>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3">
+                                    <i class="fas fa-envelope me-2 d-none d-sm-inline"></i>
+                                    <span class="fw-semibold">Correo</span>
+                                </td>
+                                <td class="py-3">
+                                    <a href="mailto:contacto@chiclayopa.com" class="text-decoration-none">contacto@chiclayopa.com</a>
+                                </td>
+                                <td class="py-3 d-none d-md-table-cell">
+                                    <span class="text-muted">Respuesta en 24 horas</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="py-3">
+                                    <i class="fab fa-whatsapp me-2 d-none d-sm-inline"></i>
+                                    <span class="fw-semibold">WhatsApp</span>
+                                </td>
+                                <td class="py-3">
+                                    <a href="https://wa.me/51990875987" target="_blank" class="text-decoration-none">+51 990 875 987</a>
+                                </td>
+                                <td class="py-3 d-none d-md-table-cell">
+                                    <span class="text-muted">Atención inmediata</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Formulario de contacto -->
+                    <div class="row mt-5">
+                        <div class="col-12">
+                            <h3 class="text-center mb-4">Envíanos un mensaje</h3>
+                            <form class="contact-form">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="contactName" class="form-label">Nombre</label>
+                                        <input type="text" class="form-control" id="contactName" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="contactEmail" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="contactEmail" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactSubject" class="form-label">Asunto</label>
+                                    <input type="text" class="form-control" id="contactSubject" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="contactMessage" class="form-label">Mensaje</label>
+                                    <textarea class="form-control" id="contactMessage" rows="5" required></textarea>
+                                </div>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-paper-plane"></i> Enviar Mensaje
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Modal de Login (si no está logueado) -->
+<div class="modal fade" id="loginModal" tabindex="-1" th:if="${currentUser == null}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Iniciar Sesión</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/auth/login" th:action="@{/auth/login}" method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

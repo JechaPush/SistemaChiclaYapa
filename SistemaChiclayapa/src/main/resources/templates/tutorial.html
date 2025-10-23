@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tutorial - ChiclaYapa</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Barra de Navegación -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/" th:href="@{/}">ChiclaYapa</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/" th:href="@{/}">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/tutorial" th:href="@{/tutorial}">Tutorial</a></li>
+                <li class="nav-item" th:if="${currentUser == null}">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">Iniciar Sesión</a>
+                </li>
+                <li class="nav-item" th:if="${currentUser != null}">
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> <span th:text="${currentUser.name}">Usuario</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/menu" th:href="@{/menu}">Mi Menú</a></li>
+                            <li><a class="dropdown-item" href="/auth/logout" th:href="@{/auth/logout}">Cerrar Sesión</a></li>
+                        </ul>
+                    </div>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="/contacto" th:href="@{/contacto}">Contacto</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Contenido Principal -->
+<main style="padding-top: 90px;">
+    <section class="tutorial-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 d-flex flex-column justify-content-center align-items-center text-center p-5">
+                    <i class="fas fa-chalkboard-teacher fa-5x mb-4 text-primary"></i>
+                    <h2 class="fw-bold">Bienvenido a tu Tutorial</h2>
+                    <p class="tutorial-subtitle">
+                        Aprende cómo iniciar sesión, navegar y usar todas las funciones de nuestra plataforma en este video guiado.
+                        Aquí tendrás una explicación clara y sencilla para que domines cada paso.
+                    </p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/dXuHweiNZDU"
+                                title="Tutorial ChiclaYapa"
+                                allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Pasos del tutorial -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3 class="text-center mb-4">Pasos para usar ChiclaYapa</h3>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="tutorial-step">
+                        <div class="step-number">1</div>
+                        <h5>Regístrate</h5>
+                        <p>Crea tu cuenta gratis para acceder a todas las promociones</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="tutorial-step">
+                        <div class="step-number">2</div>
+                        <h5>Explora</h5>
+                        <p>Navega por las categorías y encuentra tus platos favoritos</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="tutorial-step">
+                        <div class="step-number">3</div>
+                        <h5>Agrega al carrito</h5>
+                        <p>Selecciona los productos que quieres y agrégalos a tu carrito</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="tutorial-step">
+                        <div class="step-number">4</div>
+                        <h5>Realiza tu pedido</h5>
+                        <p>Elige tu método de pago y confirma tu pedido para recoger</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Modal de Login (si no está logueado) -->
+<div class="modal fade" id="loginModal" tabindex="-1" th:if="${currentUser == null}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Iniciar Sesión</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="/auth/login" th:action="@{/auth/login}" method="post">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>
