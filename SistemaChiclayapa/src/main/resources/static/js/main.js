@@ -7,6 +7,19 @@ document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
 });
 
+// Mover modales al body para evitar que queden recortados por contenedores con overflow o transform
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        document.querySelectorAll('.modal').forEach(modal => {
+            if (modal && modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+        });
+    } catch (e) {
+        console.error('Error moviendo modales al body:', e);
+    }
+});
+
 function initializeApp() {
     // Mostrar sección de promociones por defecto en el menú
     if (window.location.pathname === '/menu') {
@@ -986,3 +999,27 @@ function handleCheckoutFormSubmission() {
         });
     });
 }
+
+// Mostrar / ocultar contraseña cuando haya un botón #togglePassword
+document.addEventListener('click', function(e) {
+    const toggle = e.target.closest('#togglePassword');
+    if (!toggle) return;
+    const passwordInput = document.getElementById('password');
+    const icon = document.getElementById('togglePasswordIcon');
+    if (!passwordInput || !icon) return;
+
+    const isPassword = passwordInput.getAttribute('type') === 'password';
+    if (isPassword) {
+        passwordInput.setAttribute('type', 'text');
+        icon.classList.remove('fa-regular', 'fa-eye');
+        icon.classList.add('fa-solid', 'fa-eye-slash');
+        toggle.setAttribute('aria-pressed', 'true');
+        toggle.setAttribute('aria-label', 'Ocultar contraseña');
+    } else {
+        passwordInput.setAttribute('type', 'password');
+        icon.classList.remove('fa-solid', 'fa-eye-slash');
+        icon.classList.add('fa-regular', 'fa-eye');
+        toggle.setAttribute('aria-pressed', 'false');
+        toggle.setAttribute('aria-label', 'Mostrar contraseña');
+    }
+});

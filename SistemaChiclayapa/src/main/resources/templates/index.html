@@ -122,6 +122,8 @@
             <div class="card">
                 <img src="/img/testimonio2.jpg" alt="testimonio2">
                 <h3>Jesús Chanamé Cobeñas</h3>
+    <!-- Modal de Login (fragment include) -->
+    <div th:replace="fragments/login-modal :: loginModal"></div>
                 <p>Conoció 10 locales nuevos gracias a la app</p>
             </div>
             <div class="card">
@@ -172,30 +174,7 @@
     </section>
 </main>
 
-<!-- Modal de Login -->
-<div class="modal fade" id="loginModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Iniciar Sesión</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <form action="/auth/login" th:action="@{/auth/login}" method="post">
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" required>
-                    </div>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Contraseña</label>
-                        <input type="password" class="form-control" id="password" name="password" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <!-- Modal de Registro -->
 <div class="modal fade" id="uneteModal" tabindex="-1">
