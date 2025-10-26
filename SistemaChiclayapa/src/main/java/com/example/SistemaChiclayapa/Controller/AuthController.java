@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.servlet.http.HttpSession;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Controller
 @RequestMapping("/auth")
@@ -80,5 +82,42 @@ public class AuthController {
     public String logout(HttpSession session) {
         session.invalidate();
         return "redirect:/";
+    }
+
+    @PostMapping("/register")
+    public String registerUser(HttpSession session,
+                               @RequestParam String name,
+                               @RequestParam String lastName,
+                               @RequestParam String email,
+                               @RequestParam String password,
+                               @RequestParam(required = false) String phone,
+                               @RequestParam(required = false) String gender,
+                               @RequestParam(required = false) String address,
+                               @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birthdate,
+                               @RequestParam(required = false) String avatar,
+                               RedirectAttributes redirectAttributes) {
+        try {
+            User u = new User();
+            u.setName(name);
+            u.setLastName(lastName);
+            u.setEmail(email);
+            u.setPassword(password);
+            u.setPhone(phone);
+            u.setGender(gender);
+            u.setAddress(address);
+            // set optional fields from the registration form
+            u.setBirthdate(birthdate);
+            u.setAvatar(avatar);
+            // Debug: print received registration fields to console
+            System.out.println("=== REGISTER RECEIVED ===");
+            System.out.println("name=" + name + ", lastName=" + lastName + ", email=" + email + ", password=" + password);
+            System.out.println("phone=" + phone + ", gender=" + gender + ", address=" + address + ", birthdate=" + birthdate + ", avatar=" + avatar);
+            userService.register(u);
+            redirectAttributes.addFlashAttribute("message", "Registro exitoso. Por favor inicia sesión.");
+            return "redirect:/";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al registrar: " + e.getMessage());
+            return "redirect:/";
+        }
     }
 }

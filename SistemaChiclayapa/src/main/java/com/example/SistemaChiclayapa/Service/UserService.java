@@ -3,6 +3,7 @@ package com.example.SistemaChiclayapa.Service;
 import com.example.SistemaChiclayapa.Model.User;
 import com.example.SistemaChiclayapa.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
 import java.time.LocalDate;
@@ -14,6 +15,9 @@ public class UserService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     @PostConstruct
     public void initSampleData() {
         if (userRepository.count() == 0) {
@@ -23,22 +27,24 @@ public class UserService {
             sampleUser.setGender("femenino");
             sampleUser.setAvatar("Imagen");
             sampleUser.setBirthdate(LocalDate.of(1995, 5, 15));
+            // encode sample password before saving
+            if (sampleUser.getPassword() != null) {
+                sampleUser.setPassword(passwordEncoder.encode(sampleUser.getPassword()));
+            }
             userRepository.save(sampleUser);
         }
     }
 
     public User authenticate(String email, String password) {
-        // Hardcodear usuario de prueba
-        if (email.equals("daniela@test.com") && password.equals("123456")) {
-            User user = new User("Daniela", "Díaz", email, password);
-            user.setPhone("+51 987654321");
-            user.setAddress("Av. Balta 123, Chiclayo");
-            user.setGender("femenino");
-            user.setAvatar("Imagen");
-            user.setBirthdate(LocalDate.of(1995, 5, 15));
-            return user;
+        // Authenticate against stored users
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            if (password != null && passwordEncoder.matches(password, user.getPassword())) {
+                return user;
+            }
+            return null;
         }
-        // Puedes agregar más usuarios de prueba aquí
+        // fallback: no user found
         return null;
     }
 
@@ -46,7 +52,14 @@ public class UserService {
         if (userRepository.existsByEmail(user.getEmail())) {
             throw new RuntimeException("Email ya está registrado");
         }
-        return userRepository.save(user);
+        // encode password before saving
+        if (user.getPassword() != null) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+        User saved = userRepository.save(user);
+        // Debug: log saved user info
+        System.out.println("=== USER SAVED === id=" + saved.getId() + ", email=" + saved.getEmail());
+        return saved;
     }
 
     public User findByEmail(String email) {
@@ -54,6 +67,15 @@ public class UserService {
     }
 
     public User updateUser(User user) {
+        if (user.getPassword() != null && !user.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        } else {
+            // preserve existing password
+            User existing = userRepository.findById(user.getId()).orElse(null);
+            if (existing != null) {
+                user.setPassword(existing.getPassword());
+            }
+        }
         return userRepository.save(user);
     }
 
@@ -63,6 +85,10 @@ public class UserService {
 
     public User findById(Long id) {
         return userRepository.findById(id).orElse(null);
+    }
+    
+    public void deleteById(Long id) {
+        userRepository.deleteById(id);
     }
     
     public void createTestUser() {

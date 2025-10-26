@@ -1,6 +1,10 @@
 package com.example.SistemaChiclayapa.Model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,16 +16,26 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    @NotBlank
+    @Size(max = 100)
     @Column(nullable = false)
     private String name;
-    
+
+    @NotBlank
+    @Size(max = 100)
     @Column(nullable = false)
     private String lastName;
-    
+
+    @NotBlank
+    @Email
+    @Size(max = 150)
     @Column(nullable = false, unique = true)
     private String email;
-    
+
+    @NotBlank
+    @Size(min = 6)
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     
     private String phone;
