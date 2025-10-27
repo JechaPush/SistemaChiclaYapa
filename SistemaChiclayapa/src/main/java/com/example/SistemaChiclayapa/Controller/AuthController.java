@@ -7,6 +7,7 @@ import com.example.SistemaChiclayapa.Service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,6 +28,56 @@ public class AuthController {
 
     @Autowired
     private com.example.SistemaChiclayapa.Service.RestaurantService restaurantService;
+
+    // Mostrar formulario de registro de restaurante
+    @GetMapping("/register/restaurant")
+    public String showRestaurantRegisterForm() {
+        return "auth/register-restaurant";
+    }
+
+    // Procesar registro de restaurante
+    @PostMapping("/register/restaurant")
+    public String registerRestaurant(@RequestParam String businessName,
+                                     @RequestParam String ruc,
+                                     @RequestParam String email,
+                                     @RequestParam String password,
+                                     @RequestParam String ownerName,
+                                     @RequestParam String ownerLastName,
+                                     @RequestParam(required = false) String phone,
+                                     @RequestParam(required = false) String address,
+                                     @RequestParam(required = false) String category,
+                                     @RequestParam(required = false) String description,
+                                     @RequestParam(required = false) String businessHours,
+                                     RedirectAttributes redirectAttributes) {
+        try {
+            com.example.SistemaChiclayapa.Model.Restaurant r = new com.example.SistemaChiclayapa.Model.Restaurant();
+            r.setBusinessName(businessName);
+            r.setRuc(ruc);
+            r.setEmail(email);
+            r.setPassword(password);
+            r.setOwnerName(ownerName);
+            r.setOwnerLastName(ownerLastName);
+            r.setPhone(phone);
+            r.setAddress(address);
+            r.setCategory(category);
+            r.setDescription(description);
+            r.setBusinessHours(businessHours);
+
+            restaurantService.register(r);
+            redirectAttributes.addFlashAttribute("message", "Registro de restaurante enviado. Espera aprobación.");
+            return "redirect:/";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al registrar restaurante: " + e.getMessage());
+            return "redirect:/auth/register/restaurant";
+        }
+    }
+
+    // Mostrar modal de registro (abrir home y activar modal)
+    @GetMapping("/register")
+    public String showRegister(Model model) {
+        model.addAttribute("openRegister", true);
+        return "index";
+    }
 
     @PostMapping("/login")
     public String login(@RequestParam String email, 

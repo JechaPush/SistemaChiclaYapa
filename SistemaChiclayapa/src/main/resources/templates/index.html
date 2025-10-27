@@ -512,6 +512,23 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<!-- Mostrar modal de registro si el controlador pidió abrirlo -->
+<script th:if="${openRegister}" th:inline="javascript">
+/*<![CDATA[*/
+    (function() {
+        var el = document.getElementById('uneteModal');
+        if (el) {
+            var modal = new bootstrap.Modal(el);
+            modal.show();
+            // seleccionar la pestaña por defecto (usuario) si es necesario
+            var userTab = document.getElementById('usuario-tab');
+            if (userTab) {
+                userTab.click();
+            }
+        }
+    })();
+/*]]>*/
+</script>
 <script th:src="@{/js/main.js}"></script>
 </body>
 </html>

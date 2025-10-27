@@ -15,10 +15,9 @@ public class SecurityConfig {
         http
             .csrf().disable()
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/css/**", "/js/**", "/img/**", "/h2-console/**").permitAll()
+                .requestMatchers("/", "/css/**", "/js/**", "/img/**").permitAll()
                 .anyRequest().permitAll()
-            )
-            .headers().frameOptions().disable(); // para la consola H2
+            );
 
         return http.build();
     }

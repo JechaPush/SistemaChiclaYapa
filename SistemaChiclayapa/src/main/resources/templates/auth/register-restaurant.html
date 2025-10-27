@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro de Restaurante</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<div class="container">
+    <h1>Registro de Restaurante</h1>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+    <div th:if="${message}" class="message" th:text="${message}"></div>
+
+    <form th:action="@{/auth/register/restaurant}" method="post">
+        <label>Nombre del negocio</label>
+        <input type="text" name="businessName" required />
+
+        <label>RUC</label>
+        <input type="text" name="ruc" required />
+
+        <label>Email</label>
+        <input type="email" name="email" required />
+
+        <label>Contraseña</label>
+        <input type="password" name="password" required />
+
+        <label>Nombre del propietario</label>
+        <input type="text" name="ownerName" required />
+
+        <label>Apellido del propietario</label>
+        <input type="text" name="ownerLastName" required />
+
+        <label>Teléfono</label>
+        <input type="text" name="phone" />
+
+        <label>Dirección</label>
+        <input type="text" name="address" />
+
+        <label>Categoría</label>
+        <input type="text" name="category" />
+
+        <label>Descripción</label>
+        <textarea name="description"></textarea>
+
+        <label>Horario comercial</label>
+        <input type="text" name="businessHours" />
+
+        <button type="submit">Registrar restaurante</button>
+    </form>
+
+    <p><a th:href="@{/}">Volver al inicio</a></p>
+</div>
+</body>
+</html>
