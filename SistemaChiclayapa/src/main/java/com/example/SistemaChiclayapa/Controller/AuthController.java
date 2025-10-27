@@ -20,6 +20,12 @@ import org.springframework.format.annotation.DateTimeFormat;
 @RequestMapping("/auth")
 public class AuthController {
 
+    // Controlador de autenticación y registro.
+    // Contiene endpoints para:
+    // - Mostrar/activar el modal de registro en la página principal (/auth/register)
+    // - Registrar usuarios y restaurantes
+    // - Login y logout
+    // Comentarios en español añadidos para facilitar mantenimiento y revisión.
     @Autowired
     private UserService userService;
 

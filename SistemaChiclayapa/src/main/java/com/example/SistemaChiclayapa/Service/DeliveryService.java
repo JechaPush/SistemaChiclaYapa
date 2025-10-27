@@ -3,6 +3,7 @@ package com.example.SistemaChiclayapa.Service;
 import com.example.SistemaChiclayapa.Model.Delivery;
 import com.example.SistemaChiclayapa.Repository.DeliveryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -14,11 +15,22 @@ public class DeliveryService {
     
     @Autowired
     private DeliveryRepository deliveryRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    // Servicio de deliveries.
+    // - Al guardar/registrar, se codifica la contraseña con BCrypt.
+    // - Para autenticar se usa passwordEncoder.matches en lugar de comparar texto plano.
     
     // Crear nuevo delivery
     public Delivery save(Delivery delivery) {
         delivery.setCreatedAt(LocalDateTime.now());
         delivery.setUpdatedAt(LocalDateTime.now());
+        // Codificar contraseña antes de persistir si existe
+        if (delivery.getPassword() != null) {
+            delivery.setPassword(passwordEncoder.encode(delivery.getPassword()));
+        }
         return deliveryRepository.save(delivery);
     }
     
@@ -32,7 +44,7 @@ public class DeliveryService {
         Optional<Delivery> deliveryOpt = deliveryRepository.findByEmail(email);
         if (deliveryOpt.isPresent()) {
             Delivery delivery = deliveryOpt.get();
-            if (delivery.getPassword().equals(password)) {
+            if (password != null && delivery.getPassword() != null && passwordEncoder.matches(password, delivery.getPassword())) {
                 return delivery;
             }
         }
@@ -147,7 +159,7 @@ public class DeliveryService {
         Optional<Delivery> deliveryOpt = findByEmail(email);
         if (deliveryOpt.isPresent()) {
             Delivery delivery = deliveryOpt.get();
-            if (delivery.getPassword().equals(password) && delivery.getIsActive() && delivery.isApproved()) {
+            if (password != null && delivery.getPassword() != null && passwordEncoder.matches(password, delivery.getPassword()) && delivery.getIsActive() && delivery.isApproved()) {
                 return delivery;
             }
         }
@@ -188,6 +200,7 @@ public class DeliveryService {
             // Aprobarlo automáticamente para pruebas
             testDelivery.setStatus(Delivery.DeliveryStatus.APPROVED);
             testDelivery.setIsActive(true);
+            // save() ahora codifica la contraseña automáticamente
             save(testDelivery);
         }
     }

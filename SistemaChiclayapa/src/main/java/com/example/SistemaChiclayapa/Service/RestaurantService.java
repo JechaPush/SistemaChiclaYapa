@@ -3,6 +3,7 @@ package com.example.SistemaChiclayapa.Service;
 import com.example.SistemaChiclayapa.Model.Restaurant;
 import com.example.SistemaChiclayapa.Repository.RestaurantRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
@@ -13,6 +14,13 @@ public class RestaurantService {
     @Autowired
     private RestaurantRepository restaurantRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    // Servicio para manejar lógica de restaurantes.
+    // - Al registrar, se codifica la contraseña con BCrypt antes de persistir.
+    // - Al autenticar, se usa PasswordEncoder.matches para comparar la contraseña
+    //   proporcionada con la almacenada (evita comparar texto plano).
     public Restaurant register(Restaurant restaurant) {
         if (restaurantRepository.existsByEmail(restaurant.getEmail())) {
             throw new RuntimeException("Email ya está registrado");
@@ -24,7 +32,12 @@ public class RestaurantService {
 
         // Los restaurantes comienzan inactivos hasta ser aprobados
         restaurant.setActive(false);
-        
+
+        // Codificar la contraseña antes de guardar (si fue provista)
+        if (restaurant.getPassword() != null) {
+            restaurant.setPassword(passwordEncoder.encode(restaurant.getPassword()));
+        }
+
         return restaurantRepository.save(restaurant);
     }
 
@@ -45,7 +58,8 @@ public class RestaurantService {
         Optional<Restaurant> restaurantOpt = restaurantRepository.findByEmail(email);
         if (restaurantOpt.isPresent()) {
             Restaurant restaurant = restaurantOpt.get();
-            if (restaurant.getPassword().equals(password) && restaurant.getActive()) {
+            // Usar PasswordEncoder.matches para comparar el hash almacenado
+            if (password != null && restaurant.getPassword() != null && passwordEncoder.matches(password, restaurant.getPassword()) && restaurant.getActive()) {
                 return restaurant;
             }
         }

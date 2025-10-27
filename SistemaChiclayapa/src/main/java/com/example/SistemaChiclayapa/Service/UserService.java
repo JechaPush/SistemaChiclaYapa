@@ -11,6 +11,12 @@ import java.util.List;
 
 @Service
 public class UserService {
+    // Servicio para usuarios finales (clientes).
+    // Responsabilidades principales:
+    // - Inicializar datos de prueba si la BD está vacía (@PostConstruct)
+    // - Registrar usuarios codificando la contraseña con BCrypt
+    // - Autenticar usuarios usando PasswordEncoder.matches
+    // - Operaciones CRUD básicas sobre usuarios
     
     @Autowired
     private UserRepository userRepository;
