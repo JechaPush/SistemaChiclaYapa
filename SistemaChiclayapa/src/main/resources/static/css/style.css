@@ -690,11 +690,11 @@ h2::after {
 }
 
 .menu-section {
-    display: none;
+    display: none !important;
 }
 
 .menu-section.active {
-    display: block;
+    display: block !important;
 }
 
 .section-header {

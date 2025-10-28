@@ -43,13 +43,46 @@ public class UserService {
 
     public User authenticate(String email, String password) {
         // Authenticate against stored users
+        System.out.println("=== AUTHENTICATE USER ===");
+        System.out.println("Email: " + email);
+        System.out.println("Password recibida: " + password);
+        
         User user = userRepository.findByEmail(email).orElse(null);
         if (user != null) {
-            if (password != null && passwordEncoder.matches(password, user.getPassword())) {
-                return user;
+            System.out.println("Usuario encontrado: " + user.getEmail());
+            System.out.println("Rol: " + user.getRole());
+            System.out.println("Enabled: " + user.getEnabled());
+            System.out.println("ApprovalStatus: " + user.getApprovalStatus());
+            System.out.println("Password hash en DB: " + user.getPassword());
+            
+            // Verificar que la contraseña sea correcta
+            boolean passwordMatches = password != null && passwordEncoder.matches(password, user.getPassword());
+            System.out.println("¿Contraseña coincide? " + passwordMatches);
+            System.out.println("PasswordEncoder tipo: " + passwordEncoder.getClass().getName());
+            
+            if (passwordMatches) {
+                // Verificar que el usuario esté habilitado
+                if (user.getEnabled() == null || !user.getEnabled()) {
+                    System.out.println("❌ Usuario deshabilitado: " + email);
+                    return null; // Usuario deshabilitado
+                }
+                
+                // Verificar que el usuario esté aprobado (solo para DELIVERY y RESTAURANT)
+                if (user.getRole() == User.UserRole.DELIVERY || user.getRole() == User.UserRole.RESTAURANT) {
+                    if (user.getApprovalStatus() != User.ApprovalStatus.APPROVED) {
+                        System.out.println("❌ Usuario no aprobado: " + email + " - Estado: " + user.getApprovalStatus());
+                        return null; // Usuario no aprobado
+                    }
+                }
+                
+                System.out.println("✅ Autenticación exitosa para: " + email);
+                return user; // Todo OK
+            } else {
+                System.out.println("❌ Contraseña incorrecta para: " + email);
             }
             return null;
         }
+        System.out.println("❌ Usuario no encontrado: " + email);
         // fallback: no user found
         return null;
     }
@@ -60,7 +93,15 @@ public class UserService {
         }
         // encode password before saving
         if (user.getPassword() != null) {
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            String plainPassword = user.getPassword();
+            String hashedPassword = passwordEncoder.encode(user.getPassword());
+            user.setPassword(hashedPassword);
+            
+            // 🔍 DEBUG: Log del hasheo
+            System.out.println("🔐 PASSWORD HASHEADA:");
+            System.out.println("   Texto plano: " + plainPassword);
+            System.out.println("   Hash generado: " + hashedPassword);
+            System.out.println("========================================");
         }
         User saved = userRepository.save(user);
         // Debug: log saved user info
@@ -81,6 +122,16 @@ public class UserService {
             if (existing != null) {
                 user.setPassword(existing.getPassword());
             }
+        }
+        return userRepository.save(user);
+    }
+
+    // Método para actualizar usuario SIN modificar la contraseña (evita doble hasheo)
+    public User updateUserWithoutPassword(User user) {
+        User existing = userRepository.findById(user.getId()).orElse(null);
+        if (existing != null) {
+            // Preservar la contraseña existente
+            user.setPassword(existing.getPassword());
         }
         return userRepository.save(user);
     }

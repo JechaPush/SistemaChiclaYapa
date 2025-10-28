@@ -310,6 +310,48 @@ public class MenuAdministradorController {
         }
         return "redirect:/menuAdministrador";
     }
+    
+    // Endpoint para aprobar un repartidor
+    @PostMapping("/menuAdministrador/delivery/{id}/approve")
+    public String approveDelivery(@PathVariable Long id,
+                                  RedirectAttributes redirectAttributes) {
+        try {
+            User delivery = userService.findById(id);
+            if (delivery != null && delivery.getRole() == User.UserRole.DELIVERY) {
+                delivery.setApprovalStatus(User.ApprovalStatus.APPROVED);
+                delivery.setEnabled(true);
+                // ⚠️ IMPORTANTE: Usar updateUserWithoutPassword para evitar doble hasheo
+                userService.updateUserWithoutPassword(delivery);
+                redirectAttributes.addFlashAttribute("message", "Repartidor aprobado exitosamente");
+            } else {
+                redirectAttributes.addFlashAttribute("error", "Repartidor no encontrado");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al aprobar repartidor: " + e.getMessage());
+        }
+        return "redirect:/menuAdministrador";
+    }
+    
+    // Endpoint para rechazar un repartidor
+    @PostMapping("/menuAdministrador/delivery/{id}/reject")
+    public String rejectDelivery(@PathVariable Long id,
+                                RedirectAttributes redirectAttributes) {
+        try {
+            User delivery = userService.findById(id);
+            if (delivery != null && delivery.getRole() == User.UserRole.DELIVERY) {
+                delivery.setApprovalStatus(User.ApprovalStatus.REJECTED);
+                delivery.setEnabled(false);
+                // ⚠️ IMPORTANTE: Usar updateUserWithoutPassword para evitar doble hasheo
+                userService.updateUserWithoutPassword(delivery);
+                redirectAttributes.addFlashAttribute("message", "Repartidor rechazado");
+            } else {
+                redirectAttributes.addFlashAttribute("error", "Repartidor no encontrado");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al rechazar repartidor: " + e.getMessage());
+        }
+        return "redirect:/menuAdministrador";
+    }
 }
 
 

@@ -8,6 +8,36 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script>
+    // Función GLOBAL para cambiar secciones - DEFINIDA ANTES DE CARGAR EL BODY
+    function showSection(sectionName) {
+        console.log('>>> Cambiando a sección:', sectionName);
+        
+        // Ocultar todas las secciones
+        var sections = document.querySelectorAll('.menu-section');
+        sections.forEach(function(section) {
+            section.classList.remove('active');
+        });
+        
+        // Mostrar la sección seleccionada
+        var targetSection = document.getElementById(sectionName + '-content');
+        if (targetSection) {
+            targetSection.classList.add('active');
+            console.log('✓ Sección mostrada:', sectionName + '-content');
+        } else {
+            console.error('✗ No se encontró la sección:', sectionName + '-content');
+        }
+        
+        // Actualizar links activos en el sidebar
+        var links = document.querySelectorAll('.sidebar .nav-link');
+        links.forEach(function(link) {
+            link.classList.remove('active');
+            if (link.getAttribute('data-section') === sectionName) {
+                link.classList.add('active');
+            }
+        });
+    }
+    </script>
 </head>
 <body>
 
@@ -26,9 +56,13 @@
                             <i class="fas fa-user-shield"></i> <span>Administrador</span>
                         </a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="/auth/logout" th:href="@{/auth/logout}">
-                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
-                            </a></li>
+                            <li>
+                                <form action="/auth/logout" method="get" style="display: inline; margin: 0;">
+                                    <button type="submit" class="dropdown-item" style="border: none; background: none; cursor: pointer; width: 100%; text-align: left;">
+                                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                                    </button>
+                                </form>
+                            </li>
                         </ul>
                     </div>
                 </li>
@@ -56,27 +90,27 @@
 
                 <ul class="nav nav-pills flex-column">
                     <li class="nav-item">
-                        <a class="nav-link active" href="#usuarios" data-section="usuarios">
+                        <a class="nav-link active" href="javascript:void(0)" onclick="showSection('usuarios')" data-section="usuarios">
                             <i class="fas fa-users"></i> Gestión de Usuarios
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#restaurantes" data-section="restaurantes">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showSection('restaurantes')" data-section="restaurantes">
                             <i class="fas fa-store"></i> Restaurantes
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#delivery" data-section="delivery">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showSection('delivery')" data-section="delivery">
                             <i class="fas fa-motorcycle"></i> Repartidores
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#reportes" data-section="reportes">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showSection('reportes')" data-section="reportes">
                             <i class="fas fa-chart-bar"></i> Reportes
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#configuracion" data-section="configuracion">
+                        <a class="nav-link" href="javascript:void(0)" onclick="showSection('configuracion')" data-section="configuracion">
                             <i class="fas fa-cog"></i> Configuración
                         </a>
                     </li>
@@ -252,6 +286,7 @@
                                         <th>Nombre</th>
                                         <th>Email</th>
                                         <th>Rol</th>
+                                        <th>Estado Aprobación</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -263,42 +298,76 @@
                                         <td th:text="${delivery.email}">delivery@example.com</td>
                                         <td><span class="badge bg-success" th:text="${delivery.role}">DELIVERY</span></td>
                                         <td>
+                                            <!-- Manejar NULL en approvalStatus -->
+                                            <span th:if="${delivery.approvalStatus == null}" class="badge bg-secondary">Sin Estado</span>
+                                            <span th:if="${delivery.approvalStatus != null and delivery.approvalStatus.name() == 'PENDING'}" class="badge bg-warning text-dark">Pendiente</span>
+                                            <span th:if="${delivery.approvalStatus != null and delivery.approvalStatus.name() == 'APPROVED'}" class="badge bg-success">Aprobado</span>
+                                            <span th:if="${delivery.approvalStatus != null and delivery.approvalStatus.name() == 'REJECTED'}" class="badge bg-danger">Rechazado</span>
+                                        </td>
+                                        <td>
                                             <span th:class="${delivery.enabled != null and delivery.enabled ? 'badge bg-success' : 'badge bg-danger'}"
                                                   th:text="${delivery.enabled != null and delivery.enabled ? 'Activo' : 'Inactivo'}">
                                                 Activo
                                             </span>
                                         </td>
                                         <td>
-                                            <!-- Botón Modificar -->
-                                            <button type="button" class="btn btn-sm btn-info" 
-                                                    data-bs-toggle="modal" 
-                                                    data-bs-target="#editDeliveryModal"
-                                                    th:data-id="${delivery.id}"
-                                                    th:data-name="${delivery.name}"
-                                                    th:data-lastname="${delivery.lastName}"
-                                                    th:data-email="${delivery.email}"
-                                                    th:data-phone="${delivery.phone}"
-                                                    th:data-address="${delivery.address}"
-                                                    title="Modificar">
-                                                <i class="fas fa-edit"></i>
-                                            </button>
+                                            <!-- Botones para NULL o PENDIENTE -->
+                                            <div th:if="${delivery.approvalStatus == null or delivery.approvalStatus.name() == 'PENDING'}">
+                                                <form th:action="@{/menuAdministrador/delivery/{id}/approve(id=${delivery.id})}" 
+                                                      method="post" style="display: inline;">
+                                                    <button type="submit" class="btn btn-sm btn-success" title="Aprobar">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                </form>
+                                                <form th:action="@{/menuAdministrador/delivery/{id}/reject(id=${delivery.id})}" 
+                                                      method="post" style="display: inline;">
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Rechazar">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                             
-                                            <!-- Botón Cambiar Estado -->
-                                            <form th:action="@{/menuAdministrador/delivery/{id}/toggle-status(id=${delivery.id})}" 
-                                                  method="post" style="display: inline;">
-                                                <button type="submit" class="btn btn-sm btn-warning" title="Cambiar Estado">
-                                                    <i class="fas fa-toggle-on"></i>
+                                            <!-- Botones para APROBADO -->
+                                            <div th:if="${delivery.approvalStatus != null and delivery.approvalStatus.name() == 'APPROVED'}">
+                                                <button type="button" class="btn btn-sm btn-info" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#editDeliveryModal"
+                                                        th:data-id="${delivery.id}"
+                                                        th:data-name="${delivery.name}"
+                                                        th:data-lastname="${delivery.lastName}"
+                                                        th:data-email="${delivery.email}"
+                                                        th:data-phone="${delivery.phone}"
+                                                        th:data-address="${delivery.address}"
+                                                        title="Modificar">
+                                                    <i class="fas fa-edit"></i>
                                                 </button>
-                                            </form>
+                                                
+                                                <form th:action="@{/menuAdministrador/delivery/{id}/toggle-status(id=${delivery.id})}" 
+                                                      method="post" style="display: inline;">
+                                                    <button type="submit" class="btn btn-sm btn-warning" title="Cambiar Estado">
+                                                        <i class="fas fa-toggle-on"></i>
+                                                    </button>
+                                                </form>
+                                                
+                                                <form th:action="@{/menuAdministrador/delivery/{id}/delete(id=${delivery.id})}" 
+                                                      method="post" style="display: inline;"
+                                                      onsubmit="return confirm('¿Está seguro de eliminar este repartidor?');">
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                             
-                                            <!-- Botón Eliminar -->
-                                            <form th:action="@{/menuAdministrador/delivery/{id}/delete(id=${delivery.id})}" 
-                                                  method="post" style="display: inline;"
-                                                  onsubmit="return confirm('¿Está seguro de eliminar este repartidor?');">
-                                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
+                                            <!-- Botones para RECHAZADO -->
+                                            <div th:if="${delivery.approvalStatus != null and delivery.approvalStatus.name() == 'REJECTED'}">
+                                                <form th:action="@{/menuAdministrador/delivery/{id}/delete(id=${delivery.id})}" 
+                                                      method="post" style="display: inline;"
+                                                      onsubmit="return confirm('¿Está seguro de eliminar este repartidor rechazado?');">
+                                                    <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -576,18 +645,44 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
 <script>
-// Script para cargar datos en el modal de edición de usuario
+// ========== EVENT LISTENERS PARA MODALES Y CONFIRMACIONES ==========
 document.addEventListener('DOMContentLoaded', function() {
-    const editUserModal = document.getElementById('editUserModal');
+    console.log('=== MENU ADMINISTRADOR CARGADO ===');
+    console.log('showSection está definida:', typeof showSection);
+    
+    // ========== CONFIRMACIONES PARA APROBAR/RECHAZAR ==========
+    // Delegación de eventos para botones dinámicos
+    document.body.addEventListener('submit', function(e) {
+        var form = e.target;
+        
+        // Confirmar aprobación de repartidor
+        if (form.action && form.action.includes('/approve')) {
+            if (!confirm('¿Está seguro de aprobar este repartidor?')) {
+                e.preventDefault();
+                return false;
+            }
+        }
+        
+        // Confirmar rechazo de repartidor
+        if (form.action && form.action.includes('/reject')) {
+            if (!confirm('¿Está seguro de rechazar este repartidor?')) {
+                e.preventDefault();
+                return false;
+            }
+        }
+    });
+    
+    // ========== MODAL DE EDICIÓN DE USUARIO ==========
+    var editUserModal = document.getElementById('editUserModal');
     if (editUserModal) {
         editUserModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const id = button.getAttribute('data-id');
-            const name = button.getAttribute('data-name');
-            const lastname = button.getAttribute('data-lastname');
-            const email = button.getAttribute('data-email');
-            const phone = button.getAttribute('data-phone');
-            const address = button.getAttribute('data-address');
+            var button = event.relatedTarget;
+            var id = button.getAttribute('data-id');
+            var name = button.getAttribute('data-name');
+            var lastname = button.getAttribute('data-lastname');
+            var email = button.getAttribute('data-email');
+            var phone = button.getAttribute('data-phone');
+            var address = button.getAttribute('data-address');
             
             document.getElementById('editUserName').value = name;
             document.getElementById('editUserLastName').value = lastname;
@@ -595,22 +690,22 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('editUserPhone').value = phone || '';
             document.getElementById('editUserAddress').value = address || '';
             
-            const form = document.getElementById('editUserForm');
+            var form = document.getElementById('editUserForm');
             form.action = '/menuAdministrador/user/' + id + '/update';
         });
     }
 
-    // Script para cargar datos en el modal de edición de repartidor
-    const editDeliveryModal = document.getElementById('editDeliveryModal');
+    // ========== MODAL DE EDICIÓN DE REPARTIDOR ==========
+    var editDeliveryModal = document.getElementById('editDeliveryModal');
     if (editDeliveryModal) {
         editDeliveryModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const id = button.getAttribute('data-id');
-            const name = button.getAttribute('data-name');
-            const lastname = button.getAttribute('data-lastname');
-            const email = button.getAttribute('data-email');
-            const phone = button.getAttribute('data-phone');
-            const address = button.getAttribute('data-address');
+            var button = event.relatedTarget;
+            var id = button.getAttribute('data-id');
+            var name = button.getAttribute('data-name');
+            var lastname = button.getAttribute('data-lastname');
+            var email = button.getAttribute('data-email');
+            var phone = button.getAttribute('data-phone');
+            var address = button.getAttribute('data-address');
             
             document.getElementById('editDeliveryName').value = name;
             document.getElementById('editDeliveryLastName').value = lastname;
@@ -618,21 +713,21 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('editDeliveryPhone').value = phone || '';
             document.getElementById('editDeliveryAddress').value = address || '';
             
-            const form = document.getElementById('editDeliveryForm');
+            var form = document.getElementById('editDeliveryForm');
             form.action = '/menuAdministrador/delivery/' + id + '/update';
         });
     }
 
-    // Script para cargar datos en el modal de edición de restaurante
-    const editRestaurantModal = document.getElementById('editRestaurantModal');
+    // ========== MODAL DE EDICIÓN DE RESTAURANTE ==========
+    var editRestaurantModal = document.getElementById('editRestaurantModal');
     if (editRestaurantModal) {
         editRestaurantModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const id = button.getAttribute('data-id');
-            const name = button.getAttribute('data-name');
-            const lastname = button.getAttribute('data-lastname');
-            const email = button.getAttribute('data-email');
-            const phone = button.getAttribute('data-phone');
+            var button = event.relatedTarget;
+            var id = button.getAttribute('data-id');
+            var name = button.getAttribute('data-name');
+            var lastname = button.getAttribute('data-lastname');
+            var email = button.getAttribute('data-email');
+            var phone = button.getAttribute('data-phone');
             
             document.getElementById('editRestaurantId').value = id;
             document.getElementById('editRestaurantName').value = name;
@@ -640,36 +735,12 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('editRestaurantEmail').value = email;
             document.getElementById('editRestaurantPhone').value = phone || '';
             
-            const form = document.getElementById('editRestaurantForm');
+            var form = document.getElementById('editRestaurantForm');
             form.action = '/menuAdministrador/restaurant/' + id + '/update';
         });
     }
-});
-</script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Manejo de navegación en el sidebar
-    const sidebarLinks = document.querySelectorAll('.sidebar .nav-link');
-    const sections = document.querySelectorAll('.menu-section');
-
-    sidebarLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            const targetSection = this.getAttribute('data-section');
-
-            // Actualizar clases activas
-            sidebarLinks.forEach(l => l.classList.remove('active'));
-            this.classList.add('active');
-
-            // Mostrar sección correspondiente
-            sections.forEach(section => {
-                section.classList.remove('active');
-                if (section.id === `${targetSection}-content`) {
-                    section.classList.add('active');
-                }
-            });
-        });
-    });
+    
+    console.log('=== INICIALIZACIÓN COMPLETADA ===');
 });
 </script>
 </body>

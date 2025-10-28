@@ -54,6 +54,17 @@ public class User {
     @Column(nullable = false)
     private UserRole role = UserRole.CUSTOMER;
     
+    // Campo para el estado de aprobación (principalmente para DELIVERY y RESTAURANT)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status")
+    private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
+    
+    public enum ApprovalStatus {
+        PENDING,    // Pendiente de aprobación
+        APPROVED,   // Aprobado
+        REJECTED    // Rechazado
+    }
+    
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Order> orders = new ArrayList<>();
     
@@ -114,9 +125,17 @@ public class User {
     public List<Order> getOrders() { return orders; }
     public void setOrders(List<Order> orders) { this.orders = orders; }
     
+    public ApprovalStatus getApprovalStatus() { return approvalStatus; }
+    public void setApprovalStatus(ApprovalStatus approvalStatus) { this.approvalStatus = approvalStatus; }
+    
     // Métodos de utilidad para roles
     public boolean isCustomer() { return role == UserRole.CUSTOMER; }
     public boolean isDelivery() { return role == UserRole.DELIVERY; }
     public boolean isRestaurant() { return role == UserRole.RESTAURANT; }
     public boolean isAdmin() { return role == UserRole.ADMIN; }
+    
+    // Métodos de utilidad para estado de aprobación
+    public boolean isPending() { return approvalStatus == ApprovalStatus.PENDING; }
+    public boolean isApproved() { return approvalStatus == ApprovalStatus.APPROVED; }
+    public boolean isRejected() { return approvalStatus == ApprovalStatus.REJECTED; }
 }

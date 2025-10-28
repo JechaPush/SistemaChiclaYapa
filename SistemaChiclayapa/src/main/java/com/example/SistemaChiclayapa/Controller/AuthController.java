@@ -77,6 +77,52 @@ public class AuthController {
             return "redirect:/auth/register/restaurant";
         }
     }
+    
+    // Procesar registro de delivery
+    @PostMapping("/register/delivery")
+    public String registerDelivery(@RequestParam String name,
+                                   @RequestParam String lastName,
+                                   @RequestParam String email,
+                                   @RequestParam String phone,
+                                   @RequestParam String address,
+                                   @RequestParam String documentType,
+                                   @RequestParam String documentNumber,
+                                   @RequestParam String vehicleType,
+                                   @RequestParam(required = false) String vehiclePlate,
+                                   @RequestParam(required = false) String licenseNumber,
+                                   @RequestParam String password,
+                                   RedirectAttributes redirectAttributes) {
+        try {
+            // 🔍 DEBUG: Log de contraseña recibida en registro
+            System.out.println("========================================");
+            System.out.println("📝 REGISTRO DE DELIVERY");
+            System.out.println("Email: " + email);
+            System.out.println("Password RECIBIDA (texto plano): " + password);
+            System.out.println("========================================");
+            
+            // Crear usuario con rol DELIVERY y estado PENDING
+            User deliveryUser = new User();
+            deliveryUser.setName(name);
+            deliveryUser.setLastName(lastName);
+            deliveryUser.setEmail(email);
+            deliveryUser.setPassword(password);
+            deliveryUser.setPhone(phone);
+            deliveryUser.setAddress(address);
+            deliveryUser.setRole(User.UserRole.DELIVERY);
+            deliveryUser.setApprovalStatus(User.ApprovalStatus.PENDING); // Estado pendiente
+            deliveryUser.setEnabled(false); // Deshabilitado hasta aprobar
+            
+            // Guardar información adicional en campos disponibles
+            // Puedes crear campos adicionales si es necesario
+            
+            userService.register(deliveryUser);
+            redirectAttributes.addFlashAttribute("message", "Solicitud de delivery enviada. Espera la aprobación del administrador.");
+            return "redirect:/";
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al registrar delivery: " + e.getMessage());
+            return "redirect:/";
+        }
+    }
 
     // Mostrar modal de registro (abrir home y activar modal)
     @GetMapping("/register")
@@ -102,10 +148,23 @@ public class AuthController {
                 System.out.println("Usuario autenticado: " + user.getEmail());
                 session.setAttribute("currentUser", user);
                 session.setAttribute("isNewSession", true); // Marcar como nueva sesión
+                
                 // Si el usuario es ADMIN, redirigir al panel de administrador
                 if (user.isAdmin()) {
                     return "redirect:/menuAdministrador";
                 }
+                
+                // Si el usuario es DELIVERY, redirigir al panel de delivery
+                if (user.getRole() == User.UserRole.DELIVERY) {
+                    return "redirect:/menuDelivery";
+                }
+                
+                // Si el usuario es RESTAURANT, redirigir al panel de restaurante
+                if (user.getRole() == User.UserRole.RESTAURANT) {
+                    return "redirect:/menuRestaurante";
+                }
+                
+                // Si es CUSTOMER, redirigir al menú normal
                 return "redirect:/menu";
             }
 

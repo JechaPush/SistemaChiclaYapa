@@ -1,6 +1,7 @@
 package com.example.SistemaChiclayapa.Controller;
 
 import com.example.SistemaChiclayapa.Model.Delivery;
+import com.example.SistemaChiclayapa.Model.User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -9,10 +10,21 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Controller
-@RequestMapping("/delivery")
 public class DeliveryController {
+    
+    // Endpoint para User con rol DELIVERY
+    @GetMapping("/menuDelivery")
+    public String menuDelivery(Model model, HttpSession session) {
+        User currentUser = (User) session.getAttribute("currentUser");
+        if (currentUser == null || currentUser.getRole() != User.UserRole.DELIVERY) {
+            return "redirect:/";
+        }
+        model.addAttribute("currentUser", currentUser);
+        return "menuDelivery";
+    }
 
-    @GetMapping
+    // Endpoint original para entidad Delivery
+    @GetMapping("/delivery")
     public String deliveryDashboard(Model model, HttpSession session) {
         Delivery currentDelivery = (Delivery) session.getAttribute("currentDelivery");
         if (currentDelivery == null) {
