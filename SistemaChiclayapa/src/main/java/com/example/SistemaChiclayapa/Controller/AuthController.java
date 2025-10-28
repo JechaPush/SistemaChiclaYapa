@@ -102,6 +102,10 @@ public class AuthController {
                 System.out.println("Usuario autenticado: " + user.getEmail());
                 session.setAttribute("currentUser", user);
                 session.setAttribute("isNewSession", true); // Marcar como nueva sesión
+                // Si el usuario es ADMIN, redirigir al panel de administrador
+                if (user.isAdmin()) {
+                    return "redirect:/menuAdministrador";
+                }
                 return "redirect:/menu";
             }
 

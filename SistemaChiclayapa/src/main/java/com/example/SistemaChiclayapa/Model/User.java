@@ -44,6 +44,12 @@ public class User {
     private String gender;
     private String avatar;
     
+    // Nuevo campo para mapear el estado 'enabled' que existe en la base de datos.
+    // Algunas plantillas usan 'active' o 'enabled' para mostrar estado; añadimos
+    // este campo para mantener compatibilidad con la tabla 'users'.
+    @Column(name = "enabled")
+    private Boolean enabled = true;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private UserRole role = UserRole.CUSTOMER;
@@ -98,6 +104,9 @@ public class User {
 
     public String getAvatar() { return avatar; }
     public void setAvatar(String avatar) { this.avatar = avatar; }
+
+    public Boolean getEnabled() { return enabled; }
+    public void setEnabled(Boolean enabled) { this.enabled = enabled; }
 
     public UserRole getRole() { return role; }
     public void setRole(UserRole role) { this.role = role; }

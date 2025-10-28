@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel de Administrador - FoodIx</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- Barra de Navegación -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/" th:href="@{/}">FoodIx Admin</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-shield"></i> <span>Administrador</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/auth/logout" th:href="@{/auth/logout}">
+                                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                            </a></li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Mensajes Flash como Modales -->
+<!-- <div th:replace="fragments/flash-messages :: flashMessages"></div> -->
+
+<!-- Contenido Principal -->
+<main class="container-fluid" style="padding-top: 90px;">
+
+    <div class="row">
+        <!-- Sidebar de navegación -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="sidebar-content">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-shield fa-3x"></i>
+                    </div>
+                    <h5>Administrador</h5>
+                </div>
+
+                <ul class="nav nav-pills flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#usuarios" data-section="usuarios">
+                            <i class="fas fa-users"></i> Gestión de Usuarios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#restaurantes" data-section="restaurantes">
+                            <i class="fas fa-store"></i> Restaurantes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#delivery" data-section="delivery">
+                            <i class="fas fa-motorcycle"></i> Repartidores
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#reportes" data-section="reportes">
+                            <i class="fas fa-chart-bar"></i> Reportes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#configuracion" data-section="configuracion">
+                            <i class="fas fa-cog"></i> Configuración
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Contenido principal -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Sección Usuarios -->
+            <section id="usuarios-content" class="menu-section active">
+                <div class="section-header">
+                    <h2><i class="fas fa-users"></i> Gestión de Usuarios</h2>
+                    <p class="text-muted">Administra los usuarios de la plataforma</p>
+                </div>
+
+                <!-- Tabla de usuarios -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Email</th>
+                                        <th>Rol</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="user : ${users}">
+                                        <td th:text="${user.id}">1</td>
+                                        <td th:text="${user.name + ' ' + user.lastName}">John Doe</td>
+                                        <td th:text="${user.email}">john@example.com</td>
+                                        <td th:text="${user.role}">Usuario</td>
+                                        <td>
+                                            <span th:class="${user.enabled != null and user.enabled ? 'badge bg-success' : 'badge bg-danger'}"
+                                                  th:text="${user.enabled != null and user.enabled ? 'Activo' : 'Inactivo'}">Activo</span>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{/menuAdministrador/user/{id}/toggle-status(id=${user.id})}"
+                                                  method="post" style="display:inline;">
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-toggle-on"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Restaurantes -->
+            <section id="restaurantes-content" class="menu-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-store"></i> Gestión de Restaurantes</h2>
+                    <p class="text-muted">Administra los restaurantes asociados</p>
+                </div>
+
+                <!-- Lista de restaurantes -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Dirección</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="restaurant : ${restaurants}">
+                                        <td th:text="${restaurant.id}">1</td>
+                                        <td th:text="${restaurant.businessName}">Restaurante A</td>
+                                        <td th:text="${restaurant.address}">Calle Principal 123</td>
+                                        <td>
+                                            <span th:class="${restaurant.active != null and restaurant.active ? 'badge bg-success' : 'badge bg-danger'}"
+                                                  th:text="${restaurant.active != null and restaurant.active ? 'Activo' : 'Inactivo'}">
+                                                Activo
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{/menuAdministrador/restaurant/{id}/toggle-status(id=${restaurant.id})}" 
+                                                  method="post" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-toggle-on"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Delivery -->
+            <section id="delivery-content" class="menu-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-motorcycle"></i> Gestión de Repartidores</h2>
+                    <p class="text-muted">Administra los repartidores de la plataforma</p>
+                </div>
+
+                <!-- Lista de repartidores -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Vehículo</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="delivery : ${deliveries}">
+                                        <td th:text="${delivery.id}">1</td>
+                                        <td th:text="${delivery.name}">Juan Pérez</td>
+                                        <td th:text="${delivery.vehicle}">Moto</td>
+                                        <td>
+                                            <span class="badge bg-success">Disponible</span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Reportes -->
+            <section id="reportes-content" class="menu-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-bar"></i> Reportes y Estadísticas</h2>
+                    <p class="text-muted">Visualiza las estadísticas de la plataforma</p>
+                </div>
+
+                <!-- Tarjetas de resumen -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body">
+                                <h5>Usuarios Totales</h5>
+                                <h3 th:text="${stats != null and stats.totalUsers != null ? stats.totalUsers : 0}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body">
+                                <h5>Ventas del Mes</h5>
+                                <h3 th:text="${stats != null and stats.monthSales != null ? stats.monthSales : 0}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body">
+                                <h5>Pedidos Activos</h5>
+                                <h3 th:text="${stats != null and stats.activeOrders != null ? stats.activeOrders : 0}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body">
+                                <h5>Restaurantes</h5>
+                                <h3 th:text="${stats != null and stats.totalRestaurants != null ? stats.totalRestaurants : 0}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sección Configuración -->
+            <section id="configuracion-content" class="menu-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-cog"></i> Configuración del Sistema</h2>
+                    <p class="text-muted">Administra la configuración general de la plataforma</p>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Crear nuevo rol</h5>
+                            </div>
+                            <div class="card-body">
+                                <form action="/admin/config/update" th:action="@{/admin/config/update}" method="post">
+                                    <div class="mb-3">
+                                        <label for="siteName" class="form-label">Nombre del rol</label>
+                         <input type="text" class="form-control" id="siteName" name="siteName" 
+                             th:value="${config != null and config.siteName != null ? config.siteName : ''}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="siteStatus" class="form-label">Estado</label>
+                                        <select class="form-select" id="siteStatus" name="siteStatus" required>
+                                            <option value="activo" th:selected="${config == null or config.siteStatus == null or config.siteStatus == 'activo'}">Activo</option>
+                                            <option value="inactivo" th:selected="${config != null and config.siteStatus == 'inactivo'}">Inactivo</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Guardar Cambios
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Configuración de Notificaciones</h5>
+                            </div>
+                            <div class="card-body">
+                                <form action="/admin/notifications/config" th:action="@{/admin/notifications/config}" method="post">
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                          <input class="form-check-input" type="checkbox" id="emailNotifications" 
+                              name="emailNotifications" th:checked="${config != null and config.emailNotifications}">
+                                            <label class="form-check-label" for="emailNotifications">
+                                                Notificaciones por Email
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                          <input class="form-check-input" type="checkbox" id="smsNotifications"
+                              name="smsNotifications" th:checked="${config != null and config.smsNotifications}">
+                                            <label class="form-check-label" for="smsNotifications">
+                                                Notificaciones SMS
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Guardar Configuración
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Manejo de navegación en el sidebar
+    const sidebarLinks = document.querySelectorAll('.sidebar .nav-link');
+    const sections = document.querySelectorAll('.menu-section');
+
+    sidebarLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetSection = this.getAttribute('data-section');
+
+            // Actualizar clases activas
+            sidebarLinks.forEach(l => l.classList.remove('active'));
+            this.classList.add('active');
+
+            // Mostrar sección correspondiente
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === `${targetSection}-content`) {
+                    section.classList.add('active');
+                }
+            });
+        });
+    });
+});
+</script>
+</body>
+</html>

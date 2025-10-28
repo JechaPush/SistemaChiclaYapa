@@ -28,6 +28,12 @@
                             </a>
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="/menu" th:href="@{/menu}"><i class="fas fa-utensils"></i> Mi Menú</a></li>
+                                <!-- Mostrar enlace al panel de administrador solo si el usuario tiene rol ADMIN -->
+                                <li th:if="${currentUser != null and currentUser.isAdmin()}">
+                                    <a class="dropdown-item" href="/menuAdministrador" th:href="@{/menuAdministrador}">
+                                        <i class="fas fa-user-shield"></i> Panel Admin
+                                    </a>
+                                </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#perfilModal"><i class="fas fa-user-cog"></i> Configurar Perfil</a></li>
                                 <li><a class="dropdown-item" href="/auth/logout" th:href="@{/auth/logout}"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a></li>
