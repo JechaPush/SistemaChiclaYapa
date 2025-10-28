@@ -104,4 +104,11 @@ public class UserService {
         }
         System.out.println("Usuarios en base de datos: " + userRepository.count());
     }
+    
+    // Filtrar usuarios por rol
+    public List<User> findByRole(User.UserRole role) {
+        return userRepository.findAll().stream()
+                .filter(user -> user.getRole() == role)
+                .toList();
+    }
 }

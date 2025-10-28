@@ -141,7 +141,7 @@
                     <p class="text-muted">Administra los restaurantes asociados</p>
                 </div>
 
-                <!-- Lista de restaurantes -->
+                <!-- Lista de restaurantes (usuarios con rol RESTAURANT) -->
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
@@ -150,19 +150,19 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Nombre</th>
-                                        <th>Dirección</th>
+                                        <th>Email</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr th:each="restaurant : ${restaurants}">
+                                    <tr th:each="restaurant : ${restaurantUsers}">
                                         <td th:text="${restaurant.id}">1</td>
-                                        <td th:text="${restaurant.businessName}">Restaurante A</td>
-                                        <td th:text="${restaurant.address}">Calle Principal 123</td>
+                                        <td th:text="${restaurant.name + ' ' + restaurant.lastName}">Restaurante A</td>
+                                        <td th:text="${restaurant.email}">restaurante@example.com</td>
                                         <td>
-                                            <span th:class="${restaurant.active != null and restaurant.active ? 'badge bg-success' : 'badge bg-danger'}"
-                                                  th:text="${restaurant.active != null and restaurant.active ? 'Activo' : 'Inactivo'}">
+                                            <span th:class="${restaurant.enabled != null and restaurant.enabled ? 'badge bg-success' : 'badge bg-danger'}"
+                                                  th:text="${restaurant.enabled != null and restaurant.enabled ? 'Activo' : 'Inactivo'}">
                                                 Activo
                                             </span>
                                         </td>
@@ -189,7 +189,7 @@
                     <p class="text-muted">Administra los repartidores de la plataforma</p>
                 </div>
 
-                <!-- Lista de repartidores -->
+                <!-- Lista de repartidores (usuarios con rol DELIVERY) -->
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
@@ -198,18 +198,23 @@
                                     <tr>
                                         <th>ID</th>
                                         <th>Nombre</th>
-                                        <th>Vehículo</th>
+                                        <th>Email</th>
+                                        <th>Teléfono</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr th:each="delivery : ${deliveries}">
+                                    <tr th:each="delivery : ${deliveryUsers}">
                                         <td th:text="${delivery.id}">1</td>
-                                        <td th:text="${delivery.name}">Juan Pérez</td>
-                                        <td th:text="${delivery.vehicle}">Moto</td>
+                                        <td th:text="${delivery.name + ' ' + delivery.lastName}">Juan Pérez</td>
+                                        <td th:text="${delivery.email}">delivery@example.com</td>
+                                        <td th:text="${delivery.phone}">999999999</td>
                                         <td>
-                                            <span class="badge bg-success">Disponible</span>
+                                            <span th:class="${delivery.enabled != null and delivery.enabled ? 'badge bg-success' : 'badge bg-danger'}"
+                                                  th:text="${delivery.enabled != null and delivery.enabled ? 'Activo' : 'Inactivo'}">
+                                                Activo
+                                            </span>
                                         </td>
                                         <td>
                                             <button class="btn btn-sm btn-primary">
@@ -282,24 +287,32 @@
                     <div class="col-md-6">
                         <div class="card">
                             <div class="card-header">
-                                <h5>Crear nuevo rol</h5>
+                                <h5>Crear nuevo Administrador</h5>
                             </div>
                             <div class="card-body">
-                                <form action="/admin/config/update" th:action="@{/admin/config/update}" method="post">
+                                <form action="/menuAdministrador/create-admin" th:action="@{/menuAdministrador/create-admin}" method="post">
                                     <div class="mb-3">
-                                        <label for="siteName" class="form-label">Nombre del rol</label>
-                         <input type="text" class="form-control" id="siteName" name="siteName" 
-                             th:value="${config != null and config.siteName != null ? config.siteName : ''}" required>
+                                        <label for="adminName" class="form-label">Nombre</label>
+                                        <input type="text" class="form-control" id="adminName" name="name" required>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="siteStatus" class="form-label">Estado</label>
-                                        <select class="form-select" id="siteStatus" name="siteStatus" required>
-                                            <option value="activo" th:selected="${config == null or config.siteStatus == null or config.siteStatus == 'activo'}">Activo</option>
-                                            <option value="inactivo" th:selected="${config != null and config.siteStatus == 'inactivo'}">Inactivo</option>
-                                        </select>
+                                        <label for="adminLastName" class="form-label">Apellido</label>
+                                        <input type="text" class="form-control" id="adminLastName" name="lastName" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="adminEmail" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="adminEmail" name="email" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="adminPassword" class="form-label">Contraseña</label>
+                                        <input type="password" class="form-control" id="adminPassword" name="password" minlength="6" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="adminPhone" class="form-label">Teléfono (opcional)</label>
+                                        <input type="text" class="form-control" id="adminPhone" name="phone">
                                     </div>
                                     <button type="submit" class="btn btn-primary">
-                                        <i class="fas fa-save"></i> Guardar Cambios
+                                        <i class="fas fa-user-plus"></i> Crear Administrador
                                     </button>
                                 </form>
                             </div>
@@ -308,32 +321,13 @@
                     <div class="col-md-6">
                         <div class="card">
                             <div class="card-header">
-                                <h5>Configuración de Notificaciones</h5>
+                                <h5>Administradores del Sistema</h5>
                             </div>
                             <div class="card-body">
-                                <form action="/admin/notifications/config" th:action="@{/admin/notifications/config}" method="post">
-                                    <div class="mb-3">
-                                        <div class="form-check form-switch">
-                          <input class="form-check-input" type="checkbox" id="emailNotifications" 
-                              name="emailNotifications" th:checked="${config != null and config.emailNotifications}">
-                                            <label class="form-check-label" for="emailNotifications">
-                                                Notificaciones por Email
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="mb-3">
-                                        <div class="form-check form-switch">
-                          <input class="form-check-input" type="checkbox" id="smsNotifications"
-                              name="smsNotifications" th:checked="${config != null and config.smsNotifications}">
-                                            <label class="form-check-label" for="smsNotifications">
-                                                Notificaciones SMS
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fas fa-save"></i> Guardar Configuración
-                                    </button>
-                                </form>
+                                <p class="text-muted">Ver la lista de administradores registrados</p>
+                                <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#adminListModal">
+                                    <i class="fas fa-users-cog"></i> Ver Administradores
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -342,6 +336,50 @@
         </div>
     </div>
 </main>
+
+<!-- Modal para listar administradores -->
+<div class="modal fade" id="adminListModal" tabindex="-1" aria-labelledby="adminListModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="adminListModalLabel"><i class="fas fa-users-cog"></i> Lista de Administradores</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="admin : ${adminUsers}">
+                                <td th:text="${admin.id}">1</td>
+                                <td th:text="${admin.name + ' ' + admin.lastName}">Admin User</td>
+                                <td th:text="${admin.email}">admin@example.com</td>
+                                <td th:text="${admin.phone != null ? admin.phone : 'N/A'}">999999999</td>
+                                <td>
+                                    <span th:class="${admin.enabled != null and admin.enabled ? 'badge bg-success' : 'badge bg-danger'}"
+                                          th:text="${admin.enabled != null and admin.enabled ? 'Activo' : 'Inactivo'}">
+                                        Activo
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
 <script>
