@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Panel de Administrador - FoodIx</title>
+    <title>Panel de Administrador - ChiclaYapa</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Satisfy&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <!-- Barra de Navegación -->
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
     <div class="container">
-        <a class="navbar-brand" href="/" th:href="@{/}">FoodIx Admin</a>
+        <a class="navbar-brand" href="/" th:href="@{/}">ChiclaYapa Admin</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -113,16 +113,42 @@
                                         <td th:text="${user.id}">1</td>
                                         <td th:text="${user.name + ' ' + user.lastName}">John Doe</td>
                                         <td th:text="${user.email}">john@example.com</td>
-                                        <td th:text="${user.role}">Usuario</td>
+                                        <td><span class="badge bg-primary" th:text="${user.role}">CUSTOMER</span></td>
                                         <td>
                                             <span th:class="${user.enabled != null and user.enabled ? 'badge bg-success' : 'badge bg-danger'}"
-                                                  th:text="${user.enabled != null and user.enabled ? 'Activo' : 'Inactivo'}">Activo</span>
+                                                  th:text="${user.enabled != null and user.enabled ? 'Activo' : 'Inactivo'}">
+                                                Activo
+                                            </span>
                                         </td>
                                         <td>
-                                            <form th:action="@{/menuAdministrador/user/{id}/toggle-status(id=${user.id})}"
-                                                  method="post" style="display:inline;">
-                                                <button type="submit" class="btn btn-sm btn-primary">
+                                            <!-- Botón Modificar -->
+                                            <button type="button" class="btn btn-sm btn-info" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editUserModal"
+                                                    th:data-id="${user.id}"
+                                                    th:data-name="${user.name}"
+                                                    th:data-lastname="${user.lastName}"
+                                                    th:data-email="${user.email}"
+                                                    th:data-phone="${user.phone}"
+                                                    th:data-address="${user.address}"
+                                                    title="Modificar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            
+                                            <!-- Botón Cambiar Estado -->
+                                            <form th:action="@{/menuAdministrador/user/{id}/toggle-status(id=${user.id})}" 
+                                                  method="post" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm btn-warning" title="Cambiar Estado">
                                                     <i class="fas fa-toggle-on"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <!-- Botón Eliminar -->
+                                            <form th:action="@{/menuAdministrador/user/{id}/delete(id=${user.id})}" 
+                                                  method="post" style="display: inline;"
+                                                  onsubmit="return confirm('¿Está seguro de eliminar este usuario?');">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
                                                 </button>
                                             </form>
                                         </td>
@@ -141,7 +167,7 @@
                     <p class="text-muted">Administra los restaurantes asociados</p>
                 </div>
 
-                <!-- Lista de restaurantes (usuarios con rol RESTAURANT) -->
+                <!-- Lista de restaurantes-->
                 <div class="card">
                     <div class="card-body">
                         <div class="table-responsive">
@@ -151,6 +177,7 @@
                                         <th>ID</th>
                                         <th>Nombre</th>
                                         <th>Email</th>
+                                        <th>Rol</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -160,6 +187,7 @@
                                         <td th:text="${restaurant.id}">1</td>
                                         <td th:text="${restaurant.name + ' ' + restaurant.lastName}">Restaurante A</td>
                                         <td th:text="${restaurant.email}">restaurante@example.com</td>
+                                        <td><span class="badge bg-warning text-dark" th:text="${restaurant.role}">RESTAURANT</span></td>
                                         <td>
                                             <span th:class="${restaurant.enabled != null and restaurant.enabled ? 'badge bg-success' : 'badge bg-danger'}"
                                                   th:text="${restaurant.enabled != null and restaurant.enabled ? 'Activo' : 'Inactivo'}">
@@ -167,12 +195,36 @@
                                             </span>
                                         </td>
                                         <td>
+                                            <!-- Botón Modificar -->
+                                            <button type="button" class="btn btn-sm btn-info" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editRestaurantModal"
+                                                    th:data-id="${restaurant.id}"
+                                                    th:data-name="${restaurant.name}"
+                                                    th:data-lastname="${restaurant.lastName}"
+                                                    th:data-email="${restaurant.email}"
+                                                    th:data-phone="${restaurant.phone}"
+                                                    title="Modificar">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            
+                                            <!-- Botón Cambiar Estado -->
                                             <form th:action="@{/menuAdministrador/restaurant/{id}/toggle-status(id=${restaurant.id})}" 
                                                   method="post" style="display: inline;">
-                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                <button type="submit" class="btn btn-sm btn-warning" title="Cambiar Estado">
                                                     <i class="fas fa-toggle-on"></i>
                                                 </button>
                                             </form>
+                                            
+                                            <!-- Botón Eliminar -->
+                                            <form th:action="@{/menuAdministrador/restaurant/{id}/delete(id=${restaurant.id})}" 
+                                                  method="post" style="display: inline;"
+                                                  onsubmit="return confirm('¿Está seguro de eliminar este restaurante?');">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -199,7 +251,7 @@
                                         <th>ID</th>
                                         <th>Nombre</th>
                                         <th>Email</th>
-                                        <th>Teléfono</th>
+                                        <th>Rol</th>
                                         <th>Estado</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -209,7 +261,7 @@
                                         <td th:text="${delivery.id}">1</td>
                                         <td th:text="${delivery.name + ' ' + delivery.lastName}">Juan Pérez</td>
                                         <td th:text="${delivery.email}">delivery@example.com</td>
-                                        <td th:text="${delivery.phone}">999999999</td>
+                                        <td><span class="badge bg-success" th:text="${delivery.role}">DELIVERY</span></td>
                                         <td>
                                             <span th:class="${delivery.enabled != null and delivery.enabled ? 'badge bg-success' : 'badge bg-danger'}"
                                                   th:text="${delivery.enabled != null and delivery.enabled ? 'Activo' : 'Inactivo'}">
@@ -217,12 +269,36 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <button class="btn btn-sm btn-primary">
+                                            <!-- Botón Modificar -->
+                                            <button type="button" class="btn btn-sm btn-info" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#editDeliveryModal"
+                                                    th:data-id="${delivery.id}"
+                                                    th:data-name="${delivery.name}"
+                                                    th:data-lastname="${delivery.lastName}"
+                                                    th:data-email="${delivery.email}"
+                                                    th:data-phone="${delivery.phone}"
+                                                    th:data-address="${delivery.address}"
+                                                    title="Modificar">
                                                 <i class="fas fa-edit"></i>
                                             </button>
-                                            <button class="btn btn-sm btn-danger">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
+                                            
+                                            <!-- Botón Cambiar Estado -->
+                                            <form th:action="@{/menuAdministrador/delivery/{id}/toggle-status(id=${delivery.id})}" 
+                                                  method="post" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm btn-warning" title="Cambiar Estado">
+                                                    <i class="fas fa-toggle-on"></i>
+                                                </button>
+                                            </form>
+                                            
+                                            <!-- Botón Eliminar -->
+                                            <form th:action="@{/menuAdministrador/delivery/{id}/delete(id=${delivery.id})}" 
+                                                  method="post" style="display: inline;"
+                                                  onsubmit="return confirm('¿Está seguro de eliminar este repartidor?');">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -337,6 +413,86 @@
     </div>
 </main>
 
+<!-- Modal para editar usuario -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel"><i class="fas fa-user-edit"></i> Modificar Usuario</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editUserForm" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editUserName" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editUserName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editUserLastName" class="form-label">Apellido</label>
+                        <input type="text" class="form-control" id="editUserLastName" name="lastName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editUserEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editUserEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editUserPhone" class="form-label">Teléfono</label>
+                        <input type="text" class="form-control" id="editUserPhone" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editUserAddress" class="form-label">Dirección</label>
+                        <input type="text" class="form-control" id="editUserAddress" name="address">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para editar repartidor -->
+<div class="modal fade" id="editDeliveryModal" tabindex="-1" aria-labelledby="editDeliveryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editDeliveryModalLabel"><i class="fas fa-motorcycle"></i> Modificar Repartidor</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editDeliveryForm" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="editDeliveryName" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editDeliveryName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editDeliveryLastName" class="form-label">Apellido</label>
+                        <input type="text" class="form-control" id="editDeliveryLastName" name="lastName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editDeliveryEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editDeliveryEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editDeliveryPhone" class="form-label">Teléfono</label>
+                        <input type="text" class="form-control" id="editDeliveryPhone" name="phone">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editDeliveryAddress" class="form-label">Dirección</label>
+                        <input type="text" class="form-control" id="editDeliveryAddress" name="address">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Modal para listar administradores -->
 <div class="modal fade" id="adminListModal" tabindex="-1" aria-labelledby="adminListModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -381,7 +537,115 @@
     </div>
 </div>
 
+<!-- Modal para editar restaurante -->
+<div class="modal fade" id="editRestaurantModal" tabindex="-1" aria-labelledby="editRestaurantModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editRestaurantModalLabel"><i class="fas fa-edit"></i> Modificar Restaurante</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editRestaurantForm" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="editRestaurantId" name="id">
+                    <div class="mb-3">
+                        <label for="editRestaurantName" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="editRestaurantName" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editRestaurantLastName" class="form-label">Apellido</label>
+                        <input type="text" class="form-control" id="editRestaurantLastName" name="lastName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editRestaurantEmail" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="editRestaurantEmail" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editRestaurantPhone" class="form-label">Teléfono</label>
+                        <input type="text" class="form-control" id="editRestaurantPhone" name="phone">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+// Script para cargar datos en el modal de edición de usuario
+document.addEventListener('DOMContentLoaded', function() {
+    const editUserModal = document.getElementById('editUserModal');
+    if (editUserModal) {
+        editUserModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const lastname = button.getAttribute('data-lastname');
+            const email = button.getAttribute('data-email');
+            const phone = button.getAttribute('data-phone');
+            const address = button.getAttribute('data-address');
+            
+            document.getElementById('editUserName').value = name;
+            document.getElementById('editUserLastName').value = lastname;
+            document.getElementById('editUserEmail').value = email;
+            document.getElementById('editUserPhone').value = phone || '';
+            document.getElementById('editUserAddress').value = address || '';
+            
+            const form = document.getElementById('editUserForm');
+            form.action = '/menuAdministrador/user/' + id + '/update';
+        });
+    }
+
+    // Script para cargar datos en el modal de edición de repartidor
+    const editDeliveryModal = document.getElementById('editDeliveryModal');
+    if (editDeliveryModal) {
+        editDeliveryModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const lastname = button.getAttribute('data-lastname');
+            const email = button.getAttribute('data-email');
+            const phone = button.getAttribute('data-phone');
+            const address = button.getAttribute('data-address');
+            
+            document.getElementById('editDeliveryName').value = name;
+            document.getElementById('editDeliveryLastName').value = lastname;
+            document.getElementById('editDeliveryEmail').value = email;
+            document.getElementById('editDeliveryPhone').value = phone || '';
+            document.getElementById('editDeliveryAddress').value = address || '';
+            
+            const form = document.getElementById('editDeliveryForm');
+            form.action = '/menuAdministrador/delivery/' + id + '/update';
+        });
+    }
+
+    // Script para cargar datos en el modal de edición de restaurante
+    const editRestaurantModal = document.getElementById('editRestaurantModal');
+    if (editRestaurantModal) {
+        editRestaurantModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const lastname = button.getAttribute('data-lastname');
+            const email = button.getAttribute('data-email');
+            const phone = button.getAttribute('data-phone');
+            
+            document.getElementById('editRestaurantId').value = id;
+            document.getElementById('editRestaurantName').value = name;
+            document.getElementById('editRestaurantLastName').value = lastname;
+            document.getElementById('editRestaurantEmail').value = email;
+            document.getElementById('editRestaurantPhone').value = phone || '';
+            
+            const form = document.getElementById('editRestaurantForm');
+            form.action = '/menuAdministrador/restaurant/' + id + '/update';
+        });
+    }
+});
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Manejo de navegación en el sidebar
