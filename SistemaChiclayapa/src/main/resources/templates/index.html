@@ -176,16 +176,19 @@
                                 <div class="col-md-6 mb-3">
                                     <label for="regEmail" class="form-label">Email *</label>
                                     <input type="email" class="form-control" id="regEmail" name="email" required>
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="regPassword" class="form-label">Contraseña *</label>
-                                    <input type="password" class="form-control" id="regPassword" name="password" required minlength="6">
+                                    <input type="password" class="form-control" id="regPassword" name="password" required minlength="8">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="regPhone" class="form-label">Teléfono</label>
-                                    <input type="tel" class="form-control" id="regPhone" name="phone" placeholder="Ej: +51 987654321">
+                                    <input type="tel" class="form-control" id="regPhone" name="phone" placeholder="Ej: 987654321 o +51987654321">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="regGender" class="form-label">Género</label>
@@ -202,6 +205,7 @@
                                 <div class="col-md-6 mb-3">
                                     <label for="regBirthdate" class="form-label">Fecha de Nacimiento</label>
                                     <input type="date" class="form-control" id="regBirthdate" name="birthdate">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="regAvatar" class="form-label">Avatar</label>
@@ -238,24 +242,28 @@
                                     <input type="text" class="form-control" id="businessName" name="businessName" required placeholder="Ej: Pollería El Dorado">
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="ruc" class="form-label">RUC *</label>
-                                    <input type="text" class="form-control" id="ruc" name="ruc" required pattern="[0-9]{11}" placeholder="20123456789">
+                                    <label for="restaurantRuc" class="form-label">RUC *</label>
+                                    <input type="text" class="form-control" id="restaurantRuc" name="ruc" required pattern="[0-9]{11}" placeholder="10123456789" maxlength="11">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="businessEmail" class="form-label">Email del Negocio *</label>
-                                    <input type="email" class="form-control" id="businessEmail" name="email" required>
+                                    <input type="email" class="form-control" id="restaurantEmail" name="email" required>
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="businessPassword" class="form-label">Contraseña *</label>
-                                    <input type="password" class="form-control" id="businessPassword" name="password" required minlength="6">
+                                    <input type="password" class="form-control" id="restaurantPassword" name="password" required minlength="8">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                             </div>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="businessPhone" class="form-label">Teléfono del Negocio *</label>
-                                    <input type="tel" class="form-control" id="businessPhone" name="phone" required placeholder="+51 074123456">
+                                    <input type="tel" class="form-control" id="restaurantPhone" name="phone" required placeholder="987654321 o +51987654321">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="businessCategory" class="form-label">Categoría *</label>
@@ -336,10 +344,12 @@
                                 <div class="col-md-6 mb-3">
                                     <label for="deliveryEmail" class="form-label">Correo Electrónico *</label>
                                     <input type="email" class="form-control" id="deliveryEmail" name="email" required placeholder="tu@email.com">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="deliveryPhone" class="form-label">Teléfono *</label>
-                                    <input type="tel" class="form-control" id="deliveryPhone" name="phone" required placeholder="999 999 999">
+                                    <input type="tel" class="form-control" id="deliveryPhone" name="phone" required placeholder="987654321">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                             </div>
 
@@ -392,11 +402,13 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="deliveryPassword" class="form-label">Contraseña *</label>
-                                    <input type="password" class="form-control" id="deliveryPassword" name="password" required placeholder="Contraseña segura">
+                                    <input type="password" class="form-control" id="deliveryPassword" name="password" required minlength="8" placeholder="Contraseña segura">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="deliveryConfirmPassword" class="form-label">Confirmar Contraseña *</label>
                                     <input type="password" class="form-control" id="deliveryConfirmPassword" name="confirmPassword" required placeholder="Repetir contraseña">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                             </div>
 
@@ -529,6 +541,7 @@
     })();
 /*]]>*/
 </script>
+<script th:src="@{/js/validation.js}"></script>
 <script th:src="@{/js/main.js}"></script>
 </body>
 </html>

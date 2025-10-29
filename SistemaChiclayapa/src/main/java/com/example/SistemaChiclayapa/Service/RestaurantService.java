@@ -16,11 +16,7 @@ public class RestaurantService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
-
-    // Servicio para manejar lógica de restaurantes.
-    // - Al registrar, se codifica la contraseña con BCrypt antes de persistir.
-    // - Al autenticar, se usa PasswordEncoder.matches para comparar la contraseña
-    //   proporcionada con la almacenada (evita comparar texto plano).
+    /*Crea un nuevo restaurante*/
     public Restaurant register(Restaurant restaurant) {
         if (restaurantRepository.existsByEmail(restaurant.getEmail())) {
             throw new RuntimeException("Email ya está registrado");
@@ -30,10 +26,10 @@ public class RestaurantService {
             throw new RuntimeException("RUC ya está registrado");
         }
 
-        // Los restaurantes comienzan inactivos hasta ser aprobados
+        
         restaurant.setActive(false);
 
-        // Codificar la contraseña antes de guardar (si fue provista)
+        
         if (restaurant.getPassword() != null) {
             restaurant.setPassword(passwordEncoder.encode(restaurant.getPassword()));
         }
@@ -42,7 +38,7 @@ public class RestaurantService {
     }
 
     public Restaurant authenticate(String email, String password) {
-        // Si no hay base de datos, usar credenciales predeterminadas
+        
         String defaultEmail = "restaurante@test.com";
         String defaultPassword = "123456";
         if (email.equals(defaultEmail) && password.equals(defaultPassword)) {
@@ -54,7 +50,7 @@ public class RestaurantService {
             r.setRuc("12345678901");
             return r;
         }
-        // Si tienes base de datos, usar la lógica original
+       
         Optional<Restaurant> restaurantOpt = restaurantRepository.findByEmail(email);
         if (restaurantOpt.isPresent()) {
             Restaurant restaurant = restaurantOpt.get();
@@ -88,6 +84,7 @@ public class RestaurantService {
         throw new RuntimeException("Restaurante no encontrado");
     }
 
+    /*Actualiza un restaurante existente*/
     public Restaurant updateRestaurant(Restaurant restaurant) {
         return restaurantRepository.save(restaurant);
     }
@@ -96,6 +93,7 @@ public class RestaurantService {
         return restaurantRepository.findAll();
     }
 
+    /*Lee un restaurante por su ID*/
     public Restaurant findById(Long id) {
         return restaurantRepository.findById(id).orElse(null);
     }

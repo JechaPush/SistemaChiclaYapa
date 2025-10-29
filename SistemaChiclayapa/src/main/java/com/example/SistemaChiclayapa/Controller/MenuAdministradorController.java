@@ -189,19 +189,35 @@ public class MenuAdministradorController {
                             @RequestParam(required = false) String address,
                             RedirectAttributes redirectAttributes) {
         try {
+            System.out.println("=== ACTUALIZAR USUARIO ===");
+            System.out.println("ID: " + id);
+            System.out.println("Name: " + name);
+            System.out.println("LastName: " + lastName);
+            System.out.println("Email: " + email);
+            System.out.println("Phone: " + phone);
+            System.out.println("Address: " + address);
+            
             User user = userService.findById(id);
             if (user != null && user.getRole() == User.UserRole.CUSTOMER) {
+                System.out.println("Usuario encontrado: " + user.getEmail());
+                System.out.println("Password antes: " + user.getPassword());
+                
                 user.setName(name);
                 user.setLastName(lastName);
                 user.setEmail(email);
                 user.setPhone(phone);
                 user.setAddress(address);
-                userService.updateUser(user);
+                
+                User updated = userService.updateUserWithoutPassword(user);
+                System.out.println("Usuario actualizado");
+                System.out.println("Password después: " + updated.getPassword());
+                
                 redirectAttributes.addFlashAttribute("message", "Usuario actualizado exitosamente");
             } else {
                 redirectAttributes.addFlashAttribute("error", "Usuario no encontrado");
             }
         } catch (Exception e) {
+            e.printStackTrace();
             redirectAttributes.addFlashAttribute("error", "Error al actualizar usuario: " + e.getMessage());
         }
         return "redirect:/menuAdministrador";
@@ -212,15 +228,30 @@ public class MenuAdministradorController {
     public String toggleUserStatus(@PathVariable Long id,
                                    RedirectAttributes redirectAttributes) {
         try {
+            System.out.println("=== CAMBIAR ESTADO USUARIO ===");
+            System.out.println("ID: " + id);
+            
             User user = userService.findById(id);
             if (user != null && user.getRole() == User.UserRole.CUSTOMER) {
+                System.out.println("Usuario encontrado: " + user.getEmail());
+                System.out.println("Enabled antes: " + user.getEnabled());
+                System.out.println("Password antes: " + user.getPassword());
+                
                 user.setEnabled(user.getEnabled() != null ? !user.getEnabled() : true);
-                userService.updateUser(user);
-                redirectAttributes.addFlashAttribute("message", "Estado del usuario actualizado");
+                
+                System.out.println("Enabled después: " + user.getEnabled());
+                
+                User updated = userService.updateUserWithoutPassword(user);
+                
+                System.out.println("Password después: " + updated.getPassword());
+                
+                String status = user.getEnabled() ? "activado" : "desactivado";
+                redirectAttributes.addFlashAttribute("message", "Usuario " + status + " exitosamente");
             } else {
                 redirectAttributes.addFlashAttribute("error", "Usuario no encontrado");
             }
         } catch (Exception e) {
+            e.printStackTrace();
             redirectAttributes.addFlashAttribute("error", "Error al cambiar estado: " + e.getMessage());
         }
         return "redirect:/menuAdministrador";

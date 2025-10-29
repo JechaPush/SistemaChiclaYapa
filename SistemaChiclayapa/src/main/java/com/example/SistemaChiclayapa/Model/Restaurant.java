@@ -1,6 +1,8 @@
 package com.example.SistemaChiclayapa.Model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import com.example.SistemaChiclayapa.Validation.ValidRUC;
 import java.time.LocalDate;
 
 @Entity
@@ -10,9 +12,13 @@ public class Restaurant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    @NotBlank(message = "El nombre del negocio es obligatorio")
+    @Size(min = 2, max = 150, message = "El nombre debe tener entre 2 y 150 caracteres")
     @Column(nullable = false)
     private String businessName;
     
+    @NotBlank(message = "El RUC es obligatorio")
+    @ValidRUC(message = "RUC inválido. Debe tener 11 dígitos y comenzar con 10, 15 o 20")
     @Column(nullable = false)
     private String ruc;
     

@@ -12,7 +12,7 @@ public class UniqueEmailValidator implements ConstraintValidator<UniqueEmail, St
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        if (value == null || value.isBlank()) return true; // @NotBlank maneja esto
+        if (value == null || value.isBlank()) return true; 
         return !userRepository.existsByEmail(value);
     }
 }

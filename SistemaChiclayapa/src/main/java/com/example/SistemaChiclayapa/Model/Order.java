@@ -30,7 +30,7 @@ public class Order {
     private BigDecimal total;
     
     private String paymentMethod;
-    
+    /*Muchas órdenes pertenecen a un usuario*/
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<OrderItem> items = new ArrayList<>();
 

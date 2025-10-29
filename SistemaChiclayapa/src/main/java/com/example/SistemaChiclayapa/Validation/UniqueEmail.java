@@ -13,6 +13,8 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 @Retention(RUNTIME)
 @Constraint(validatedBy = UniqueEmailValidator.class)
 @Documented
+
+/** Validador personalizado para emails únicos */
 public @interface UniqueEmail {
     String message() default "Email ya registrado";
     Class<?>[] groups() default {};

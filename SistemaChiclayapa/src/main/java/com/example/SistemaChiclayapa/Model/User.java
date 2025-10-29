@@ -1,5 +1,8 @@
 package com.example.SistemaChiclayapa.Model;
 
+import com.example.SistemaChiclayapa.Validation.MinAge;
+import com.example.SistemaChiclayapa.Validation.StrongPassword;
+import com.example.SistemaChiclayapa.Validation.ValidPhone;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -33,20 +36,23 @@ public class User {
     private String email;
 
     @NotBlank
-    @Size(min = 6)
+    @Size(min = 8)
+    @StrongPassword
     @Column(nullable = false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     
+    @ValidPhone
     private String phone;
+    
     private String address;
+    
+    @MinAge(value = 18, message = "Debes tener al menos 18 años para registrarte")
     private LocalDate birthdate;
     private String gender;
     private String avatar;
     
-    // Nuevo campo para mapear el estado 'enabled' que existe en la base de datos.
-    // Algunas plantillas usan 'active' o 'enabled' para mostrar estado; añadimos
-    // este campo para mantener compatibilidad con la tabla 'users'.
+   
     @Column(name = "enabled")
     private Boolean enabled = true;
 
@@ -54,7 +60,7 @@ public class User {
     @Column(nullable = false)
     private UserRole role = UserRole.CUSTOMER;
     
-    // Campo para el estado de aprobación (principalmente para DELIVERY y RESTAURANT)
+    // Campo para el estado de aprobación)
     @Enumerated(EnumType.STRING)
     @Column(name = "approval_status")
     private ApprovalStatus approvalStatus = ApprovalStatus.PENDING;
@@ -64,7 +70,7 @@ public class User {
         APPROVED,   // Aprobado
         REJECTED    // Rechazado
     }
-    
+    /*Un usuario puede tener muchas órdenes*/
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Order> orders = new ArrayList<>();
     
